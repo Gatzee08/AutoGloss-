@@ -409,15 +409,47 @@ class DatabaseSeeder extends Seeder
             'password' => Hash::make('password'),
         ]);
 
-        // 6. DATA PROGRAM UNTUK PENGUJIAN PROTECTED API (GET /api/programs)
+        // 6. DATA PROGRAM UNTUK PENGUJIAN PROTECTED API (WEEK 11) & FILE STORAGE (WEEK 12)
+        // Buat direktori storage/app/public/programs jika belum ada beserta contoh gambar
+        $programsDir = storage_path('app/public/programs');
+        if (!is_dir($programsDir)) {
+            mkdir($programsDir, 0755, true);
+        }
+
+        // Sample 1x1 valid PNG (atau lebih besar) agar file fisik tersedia di storage/app/public/programs
+        $sampleFiles = [
+            'program-a.svg' => '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="50%" stop-color="#e63946"/><stop offset="100%" stop-color="#1e293b"/></linearGradient></defs><rect width="800" height="450" fill="url(#g1)"/><text x="50%" y="46%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-size="38" font-weight="bold">PROGRAM A · CERAMIC COATING</text><text x="50%" y="58%" dominant-baseline="middle" text-anchor="middle" fill="#fde68a" font-family="monospace" font-size="20">storage/app/public/programs/program-a.svg</text></svg>',
+            'program-b.svg' => '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450"><defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="50%" stop-color="#06b6d4"/><stop offset="100%" stop-color="#1e293b"/></linearGradient></defs><rect width="800" height="450" fill="url(#g2)"/><text x="50%" y="46%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-size="38" font-weight="bold">PROGRAM B · PPF CERTIFICATION</text><text x="50%" y="58%" dominant-baseline="middle" text-anchor="middle" fill="#cffafe" font-family="monospace" font-size="20">storage/app/public/programs/program-b.svg</text></svg>',
+            'program-c.svg' => '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450"><defs><linearGradient id="g3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="50%" stop-color="#10b981"/><stop offset="100%" stop-color="#1e293b"/></linearGradient></defs><rect width="800" height="450" fill="url(#g3)"/><text x="50%" y="46%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-size="38" font-weight="bold">PROGRAM C · BODY REPAIR PARTNER</text><text x="50%" y="58%" dominant-baseline="middle" text-anchor="middle" fill="#d1fae5" font-family="monospace" font-size="20">storage/app/public/programs/program-c.svg</text></svg>',
+        ];
+
+        foreach ($sampleFiles as $filename => $svgContent) {
+            $fullPath = $programsDir . DIRECTORY_SEPARATOR . $filename;
+            if (!file_exists($fullPath)) {
+                file_put_contents($fullPath, $svgContent);
+            }
+        }
+
         $programs = [
-            ['name' => 'Program A', 'description' => 'Program Pelatihan AutoGloss Ceramic Coating Specialist'],
-            ['name' => 'Program B', 'description' => 'Program Sertifikasi Paint Protection Film (PPF) AutoGloss'],
-            ['name' => 'Program C', 'description' => 'Program Kemitraan Bengkel Body Repair & Oven Painting'],
+            [
+                'name' => 'Program A',
+                'description' => 'Program Pelatihan AutoGloss Ceramic Coating Specialist',
+                'image' => 'programs/program-a.svg',
+            ],
+            [
+                'name' => 'Program B',
+                'description' => 'Program Sertifikasi Paint Protection Film (PPF) AutoGloss',
+                'image' => 'programs/program-b.svg',
+            ],
+            [
+                'name' => 'Program C',
+                'description' => 'Program Kemitraan Bengkel Body Repair & Oven Painting',
+                'image' => 'programs/program-c.svg',
+            ],
         ];
 
         foreach ($programs as $prog) {
-            Program::firstOrCreate(['name' => $prog['name']], $prog);
+            Program::updateOrCreate(['name' => $prog['name']], $prog);
         }
     }
 }

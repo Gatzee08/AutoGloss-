@@ -15,7 +15,7 @@
     </div>
 
     <div class="bg-brand-card rounded-2xl border border-slate-700/60 p-6 sm:p-8 shadow-xl">
-        <form action="{{ route('products.store') }}" method="POST" class="space-y-6">
+        <form action="{{ route('products.store') }}" method="POST" enctype="multipart/form-data" class="space-y-6">
             @csrf
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
@@ -81,9 +81,15 @@
                     <input type="text" name="unit" id="unit" value="{{ old('unit', '1 Liter') }}" required placeholder="1 Liter / 1 Kg Set / 1 Roll" class="w-full px-4 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-brand-crimson">
                 </div>
 
-                <!-- URL Gambar Produk -->
-                <div class="sm:col-span-2">
-                    <label for="image" class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">URL Foto Produk</label>
+                <!-- Upload Foto Produk (Storage) atau URL -->
+                <div>
+                    <label for="image_file" class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">Upload Foto Produk (Storage)</label>
+                    <input type="file" name="image_file" id="image_file" accept="image/*" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-600 file:text-white">
+                    <p class="text-[11px] text-slate-400 mt-1">Opsional (<code>image|max:2048</code>). Disimpan ke <code>storage/app/public/products</code>.</p>
+                </div>
+
+                <div>
+                    <label for="image" class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">Atau URL Foto Produk</label>
                     <input type="url" name="image" id="image" value="{{ old('image', 'https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&w=600&q=80') }}" placeholder="https://..." class="w-full px-4 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-brand-crimson">
                 </div>
 

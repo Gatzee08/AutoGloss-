@@ -81,7 +81,7 @@
             <div class="bg-brand-card rounded-2xl border border-slate-700/60 overflow-hidden flex flex-col hover:border-brand-crimson/50 hover:shadow-xl transition-all group">
                 <!-- Product Thumbnail with Badge -->
                 <div class="relative h-44 w-full bg-slate-900 overflow-hidden">
-                    <img src="{{ $prod->image ?: 'https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&w=600&q=80' }}" alt="{{ $prod->name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                    <img src="{{ $prod->image_url }}" alt="{{ $prod->name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
                     <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent"></div>
                     
                     <!-- Top Badges -->

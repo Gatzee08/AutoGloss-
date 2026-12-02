@@ -36,9 +36,12 @@ Route::post('/login', [AuthController::class, 'login'])->name('api.login');
 // =========================================================================
 Route::middleware('jwt.auth')->group(function () {
 
-    // GET /api/programs - Sesuai Slide 1 Step 03, 04, 05
+    // GET /api/programs & CRUD - Sesuai Week 11 Step 03-05 & Week 12 File Upload
     Route::get('/programs', [ProgramController::class, 'index'])->name('api.programs');
     Route::post('/programs', [ProgramController::class, 'store'])->name('api.programs.store');
+    Route::get('/programs/{id}', [ProgramController::class, 'show'])->name('api.programs.show');
+    Route::match(['put', 'patch'], '/programs/{id}', [ProgramController::class, 'update'])->name('api.programs.update');
+    Route::delete('/programs/{id}', [ProgramController::class, 'destroy'])->name('api.programs.destroy');
 
     // GET /api/user & POST /api/logout
     Route::get('/user', [AuthController::class, 'me'])->name('api.user');

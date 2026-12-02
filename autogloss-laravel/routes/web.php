@@ -6,6 +6,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\JwtPlaygroundController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ProgramController;
 use App\Http\Controllers\Week10Controller;
 use Illuminate\Support\Facades\Route;
 
@@ -36,3 +37,6 @@ Route::get('/week10', [Week10Controller::class, 'index'])->name('week10.flow');
 
 // 7. Halaman Interaktif Pengujian JWT Authentication (Week 11 Task 03)
 Route::get('/jwt-testing', [JwtPlaygroundController::class, 'index'])->name('jwt.testing');
+
+// 8. Resource Route Program & File Upload Management (Week 12: File Storage & File Upload)
+Route::resource('programs', ProgramController::class);

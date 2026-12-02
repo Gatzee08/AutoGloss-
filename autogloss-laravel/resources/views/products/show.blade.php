@@ -31,7 +31,7 @@
         <!-- Product Image -->
         <div class="space-y-4">
             <div class="h-80 w-full rounded-2xl bg-slate-900 border border-slate-700 overflow-hidden relative">
-                <img src="{{ $product->image ?: 'https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&w=600&q=80' }}" alt="{{ $product->name }}" class="w-full h-full object-cover">
+                <img src="{{ $product->image_url }}" alt="{{ $product->name }}" class="w-full h-full object-cover">
                 @if($product->badge)
                     <span class="absolute top-4 left-4 px-3 py-1 rounded-md text-xs font-black uppercase bg-brand-crimson text-white shadow-md">
                         {{ $product->badge }}

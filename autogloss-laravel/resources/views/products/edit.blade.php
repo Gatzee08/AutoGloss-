@@ -15,7 +15,7 @@
     </div>
 
     <div class="bg-brand-card rounded-2xl border border-slate-700/60 p-6 sm:p-8 shadow-xl">
-        <form action="{{ route('products.update', $product->id) }}" method="POST" class="space-y-6">
+        <form action="{{ route('products.update', $product->id) }}" method="POST" enctype="multipart/form-data" class="space-y-6">
             @csrf
             @method('PUT')
 
@@ -80,10 +80,16 @@
                     <input type="text" name="unit" id="unit" value="{{ old('unit', $product->unit) }}" required class="w-full px-4 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-brand-crimson">
                 </div>
 
-                <!-- URL Gambar Produk -->
-                <div class="sm:col-span-2">
-                    <label for="image" class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">URL Foto Produk</label>
-                    <input type="url" name="image" id="image" value="{{ old('image', $product->image) }}" class="w-full px-4 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-brand-crimson">
+                <!-- Upload Foto Produk Baru atau Path/URL -->
+                <div>
+                    <label for="image_file" class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">Upload Foto Baru (Storage)</label>
+                    <input type="file" name="image_file" id="image_file" accept="image/*" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-600 file:text-white">
+                    <p class="text-[11px] text-slate-400 mt-1">Opsional (<code>image|max:2048</code>). Menggantikan foto lama.</p>
+                </div>
+
+                <div>
+                    <label for="image" class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">Path / URL Foto Produk</label>
+                    <input type="text" name="image" id="image" value="{{ old('image', $product->image) }}" class="w-full px-4 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-brand-crimson">
                 </div>
 
                 <!-- Deskripsi Produk -->

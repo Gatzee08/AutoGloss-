@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class ProductController extends Controller
@@ -68,10 +69,16 @@ class ProductController extends Controller
             'stock' => 'required|integer|min:0',
             'unit' => 'required|string|max:50',
             'rating' => 'nullable|numeric|min:0|max:5',
-            'image' => 'nullable|url',
+            'image' => 'nullable|string|max:500',
+            'image_file' => 'nullable|image|max:2048',
             'badge' => 'nullable|string|max:50',
             'description' => 'nullable|string',
         ]);
+
+        if ($request->hasFile('image_file')) {
+            $validated['image'] = $request->file('image_file')->store('products', 'public');
+        }
+        unset($validated['image_file']);
 
         $validated['is_promo'] = $request->has('is_promo') || (!empty($validated['discount_percent']) && $validated['discount_percent'] > 0);
 
@@ -117,10 +124,19 @@ class ProductController extends Controller
             'stock' => 'required|integer|min:0',
             'unit' => 'required|string|max:50',
             'rating' => 'nullable|numeric|min:0|max:5',
-            'image' => 'nullable|url',
+            'image' => 'nullable|string|max:500',
+            'image_file' => 'nullable|image|max:2048',
             'badge' => 'nullable|string|max:50',
             'description' => 'nullable|string',
         ]);
+
+        if ($request->hasFile('image_file')) {
+            if ($product->image && !Str::startsWith($product->image, ['http://', 'https://'])) {
+                Storage::disk('public')->delete($product->image);
+            }
+            $validated['image'] = $request->file('image_file')->store('products', 'public');
+        }
+        unset($validated['image_file']);
 
         $validated['is_promo'] = $request->has('is_promo') || (!empty($validated['discount_percent']) && $validated['discount_percent'] > 0);
 

@@ -1,0 +1,85 @@
+{
+  "info": {
+    "name": "AutoGloss Week 12 - File Storage & File Upload",
+    "_postman_id": "9c21d488-221b-44ea-90fa-71e388b91200",
+    "description": "Koleksi Postman untuk pengujian Materi Week 12: File Storage & File Upload (Laravel).\nMencakup upload gambar pada endpoint Protected POST /api/programs dengan multipart/form-data dan JWT Bearer Token.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01. Login (Get JWT Token)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "var jsonData = pm.response.json();",
+              "if (jsonData.access_token) {",
+              "    pm.collectionVariables.set(\"access_token\", jsonData.access_token);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"user@example.com\",\n  \"password\": \"password\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/login",
+          "host": ["{{base_url}}"],
+          "path": ["api", "login"]
+        }
+      }
+    },
+    {
+      "name": "02. POST /api/programs (Upload Image File - multipart/form-data)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{access_token}}" },
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            { "key": "name", "value": "Program D - Detailing Pro", "type": "text" },
+            { "key": "description", "value": "Pelatihan detailing dan paint correction", "type": "text" },
+            { "key": "image", "type": "file", "src": "" }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/api/programs",
+          "host": ["{{base_url}}"],
+          "path": ["api", "programs"]
+        }
+      }
+    },
+    {
+      "name": "03. GET /api/programs (Display Stored Image Paths & URLs)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{access_token}}" },
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/programs",
+          "host": ["{{base_url}}"],
+          "path": ["api", "programs"]
+        }
+      }
+    }
+  ],
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:8000" },
+    { "key": "access_token", "value": "" }
+  ]
+}
