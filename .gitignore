@@ -1,0 +1,29 @@
+
+# Environment dan konfigurasi rahasia
+.env
+.env.*
+!.env.example
+
+# Laravel
+**/vendor/
+**/storage/*.key
+**/bootstrap/cache/*.php
+
+# Node.js
+**/node_modules/
+**/dist/
+**/.expo/
+
+# Python
+**/__pycache__/
+**/*.pyc
+**/venv/
+**/.venv/
+
+# IDE dan sistem
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+autogloss-laravel/autogloss_db
