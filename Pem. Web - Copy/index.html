@@ -51,6 +51,7 @@
                 <ul class="nav-menu">
                     <li><a href="#beranda" class="nav-link active" data-target="beranda" id="navBeranda"><i class="fa-solid fa-house"></i> Beranda</a></li>
                     <li><a href="#produk" class="nav-link" data-target="produk" id="navProduk"><i class="fa-solid fa-palette"></i> Produk</a></li>
+                    <li><a href="#program-api" class="nav-link" data-target="program-api" id="navProgramApi"><i class="fa-solid fa-plug-circle-bolt"></i> Program API</a></li>
                     <li><a href="#cari" class="nav-link" data-target="cari" id="navCari"><i class="fa-solid fa-magnifying-glass"></i> Cari Produk</a></li>
                     <li><a href="#pesanan" class="nav-link" data-target="pesanan" id="navPesanan"><i class="fa-solid fa-box"></i> Pesanan</a></li>
                     <li><a href="#tentang" class="nav-link" data-target="tentang" id="navTentang"><i class="fa-solid fa-circle-info"></i> Tentang Toko</a></li>
@@ -366,6 +367,118 @@
                 <!-- Products Grid Display (Task 02: Success State) -->
                 <div class="products-grid" id="productsGrid">
                     <!-- Populated dynamically via js/store.js -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 🌐 PROGRAM AUTOGLOSS & LARAVEL API INTEGRATION (WEEK 13: CORS, FETCH, JWT, CRUD, FORMDATA) -->
+        <section class="program-api-section" id="programApiSection">
+            <div class="container">
+                <div class="section-header" style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:16px;">
+                    <div>
+                        <div class="section-subtitle"><i class="fa-solid fa-code-branch"></i> Week 13 &bull; CORS &amp; API Integration</div>
+                        <h2 class="section-title">Program Pelatihan &amp; Kemitraan AutoGloss (Laravel REST API)</h2>
+                    </div>
+                    <div class="w13-origin-pill" id="w13CorsBadge">
+                        <i class="fa-solid fa-globe"></i>
+                        <span id="w13OriginInfo">Origin: -</span>
+                    </div>
+                </div>
+
+                <!-- Config & JWT Auth Bar -->
+                <div class="w13-grid-top">
+                    <!-- Card 1: Koneksi Laravel API & CORS -->
+                    <div class="w13-panel">
+                        <div class="w13-panel-head">
+                            <h3><i class="fa-solid fa-server" style="color:#38bdf8;"></i> 1. Konfigurasi Laravel API &amp; CORS</h3>
+                            <span class="w13-badge w13-badge-blue" id="w13CorsModeBadge">CORS Ready</span>
+                        </div>
+                        <p class="w13-muted">Hubungkan frontend ini ke backend Laravel pada origin berbeda tanpa error CORS.</p>
+                        <div class="w13-inline-form">
+                            <input type="text" id="w13ApiBaseUrlInput" class="form-control" value="http://127.0.0.1:8000" placeholder="http://127.0.0.1:8000">
+                            <button type="button" class="btn-primary" onclick="ProgramApiApp.saveBaseUrl()" style="white-space:nowrap; padding:10px 16px;">
+                                <i class="fa-solid fa-link"></i> Simpan URL
+                            </button>
+                        </div>
+                        <div class="w13-meta-row">
+                            <span>Frontend Origin: <code id="w13FrontendOriginCode">-</code></span>
+                            <span>Target API: <code id="w13TargetApiCode">http://127.0.0.1:8000/api</code></span>
+                        </div>
+                    </div>
+
+                    <!-- Card 2: Login JWT & Bearer Token -->
+                    <div class="w13-panel">
+                        <div class="w13-panel-head">
+                            <h3><i class="fa-solid fa-key" style="color:#fbbf24;"></i> 2. Autentikasi JWT (Bearer Token)</h3>
+                            <span class="w13-badge w13-badge-warn" id="w13JwtStatusBadge">Belum Login</span>
+                        </div>
+                        <form id="w13LoginForm" onsubmit="ProgramApiApp.handleLogin(event)" class="w13-login-grid">
+                            <input type="email" id="w13LoginEmail" class="form-control" value="user@example.com" placeholder="Email user Laravel" required>
+                            <input type="password" id="w13LoginPassword" class="form-control" value="password" placeholder="Password" required>
+                            <button type="submit" class="btn-primary" id="w13BtnLogin" style="white-space:nowrap; padding:10px 16px;">
+                                <i class="fa-solid fa-right-to-bracket"></i> Login API
+                            </button>
+                        </form>
+                        <div class="w13-token-bar">
+                            <div class="w13-token-text">
+                                <i class="fa-solid fa-shield-halved" style="color:#34d399;"></i>
+                                <span>Bearer Token:</span>
+                                <code id="w13TokenPreview">Belum ada token (silakan login)</code>
+                            </div>
+                            <div style="display:flex; gap:8px;">
+                                <button type="button" class="btn-api-action" onclick="ProgramApiApp.fillDemoUser()" title="Isi akun demo Laravel">
+                                    <i class="fa-solid fa-wand-magic-sparkles"></i> Demo User
+                                </button>
+                                <button type="button" class="btn-api-action btn-api-danger" id="w13BtnLogout" onclick="ProgramApiApp.handleLogout()" style="display:none;">
+                                    <i class="fa-solid fa-power-off"></i> Logout
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Program Toolbar -->
+                <div class="api-control-bar" style="margin-top: 20px;">
+                    <div class="api-status-left">
+                        <div class="api-status-pill" id="w13ProgramStatusPill">
+                            <span class="status-indicator-dot"></span>
+                            <span id="w13ProgramStatusText">Siap mengambil data dari /api/programs</span>
+                        </div>
+                        <div class="api-meta-item">
+                            <i class="fa-solid fa-layer-group"></i>
+                            <span id="w13ProgramCount">0 Program</span>
+                        </div>
+                    </div>
+                    <div class="api-status-right">
+                        <button type="button" class="btn-api-action" onclick="ProgramApiApp.fetchPrograms()">
+                            <i class="fa-solid fa-arrows-rotate"></i> GET /api/programs
+                        </button>
+                        <button type="button" class="btn-api-action" onclick="ProgramApiApp.testUnauthorized()" title="Uji akses protected API tanpa Bearer token (expect 401)">
+                            <i class="fa-solid fa-lock"></i> Tes 401 (No Token)
+                        </button>
+                        <button type="button" class="btn-primary" onclick="ProgramApiApp.openCreateModal()" style="padding: 8px 16px; font-size: 0.85rem;">
+                            <i class="fa-solid fa-plus"></i> Tambah Program (POST)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Programs Grid (GET /api/programs) -->
+                <div id="w13ProgramsGrid" class="w13-programs-grid">
+                    <!-- Populated dynamically via ProgramApiApp -->
+                </div>
+
+                <!-- Live JSON & CORS Response Console -->
+                <div class="w13-console-card">
+                    <div class="w13-console-header">
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            <span class="w13-dot red"></span>
+                            <span class="w13-dot yellow"></span>
+                            <span class="w13-dot green"></span>
+                            <span style="font-family:monospace; font-size:0.82rem; color:#cbd5e1;">Fetch API &amp; JSON Response Inspector (CORS + JWT)</span>
+                        </div>
+                        <span id="w13ConsoleBadge" class="w13-badge w13-badge-blue">IDLE</span>
+                    </div>
+                    <pre id="w13ConsoleOutput" class="w13-console-pre">// Klik "Login API" lalu "GET /api/programs" atau CRUD (Tambah/Edit/Hapus) untuk melihat request/response JSON secara real-time.</pre>
                 </div>
             </div>
         </section>
@@ -778,7 +891,15 @@
                 </p>
                 <div class="checkout-form-group">
                     <label for="inputCustomApiUrl" style="display:block; margin-bottom: 8px; font-weight:600;">URL Endpoint REST API:</label>
-                    <input type="text" id="inputCustomApiUrl" class="checkout-input" placeholder="data/products.json atau https://..." value="data/products.json">
+                    <input type="text" id="inputCustomApiUrl" class="checkout-input" placeholder="data/products.json atau http://127.0.0.1:8000/api/products" value="data/products.json">
+                    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+                        <button type="button" class="btn-api-action" onclick="StoreApp.useLaravelProductsApi()">
+                            <i class="fa-brands fa-laravel" style="color:#f87171;"></i> Pakai Laravel API (/api/products)
+                        </button>
+                        <button type="button" class="btn-api-action" onclick="document.getElementById('inputCustomApiUrl').value='data/products.json'">
+                            <i class="fa-solid fa-file-code"></i> Pakai JSON Lokal
+                        </button>
+                    </div>
                     <small style="color: var(--text-muted); display: block; margin-top: 8px;">
                         Status: <span id="customApiCurrentStatus" style="color: var(--accent-green); font-weight: 600;">Aktif</span>
                     </small>
@@ -835,8 +956,48 @@
         </div>
     </footer>
 
+    <!-- 📝 MODAL TAMBAH / EDIT PROGRAM (WEEK 13 API CRUD + FORMDATA) -->
+    <div class="modal-overlay" id="programCrudModal">
+        <div class="modal-container" style="max-width: 540px;">
+            <div class="modal-header">
+                <h3 id="w13ModalTitle"><i class="fa-solid fa-layer-group" style="color: var(--primary);"></i> Tambah Program Baru</h3>
+                <button class="btn-close-modal" onclick="ProgramApiApp.closeModal()" aria-label="Tutup Modal Program"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="w13ProgramForm" onsubmit="ProgramApiApp.submitProgramForm(event)">
+                <div class="modal-body" style="padding: 22px;">
+                    <input type="hidden" id="w13ProgramId">
+                    <div class="form-group">
+                        <label for="w13ProgramName">Nama Program *</label>
+                        <input type="text" id="w13ProgramName" class="form-control" placeholder="Contoh: AutoGloss Nano Coating Workshop" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="w13ProgramDesc">Deskripsi Program</label>
+                        <textarea id="w13ProgramDesc" class="form-control" rows="3" placeholder="Jelaskan materi pelatihan atau layanan kemitraan..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="w13ProgramImage">Gambar Program (Opsional &bull; Dikirim via <code>FormData</code>)</label>
+                        <input type="file" id="w13ProgramImage" accept="image/*" class="form-control" onchange="ProgramApiApp.previewImage(event)">
+                        <small style="color: var(--text-muted); display:block; margin-top:6px;">
+                            Jika memilih file gambar, request otomatis dikirim menggunakan <code>FormData</code> (multipart/form-data). Jika kosong, dikirim sebagai JSON.
+                        </small>
+                        <div id="w13ImagePreviewWrap" style="display:none; margin-top:10px; text-align:center;">
+                            <img id="w13ImagePreview" src="" alt="Preview" style="max-height:150px; border-radius:8px; border:1px solid var(--border-color); object-fit:cover;">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" onclick="ProgramApiApp.closeModal()">Batal</button>
+                    <button type="submit" class="btn-primary" id="w13BtnSaveProgram">
+                        <i class="fa-solid fa-paper-plane"></i> Simpan ke Laravel API
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- Scripts -->
     <script src="js/data.js"></script>
+    <script src="js/api.js"></script>
     <script src="js/store.js"></script>
 </body>
 </html>

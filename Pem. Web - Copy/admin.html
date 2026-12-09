@@ -126,6 +126,10 @@
             </a>
 
             <div class="nav-section-title">Manajemen & Sistem</div>
+            <a href="#program-api" class="admin-nav-item" data-tab="program-api">
+                <i class="fa-solid fa-plug-circle-bolt"></i>
+                <span>Program &amp; API (W13)</span>
+            </a>
             <a href="#pelanggan" class="admin-nav-item" data-tab="pelanggan">
                 <i class="fa-solid fa-users"></i>
                 <span>Pelanggan</span>
@@ -585,8 +589,111 @@
                 </div>
             </div>
 
+            <!-- ==========================================
+                 TAB 7: PROGRAM & API INTEGRATION (WEEK 13)
+                 ========================================== -->
+            <div class="tab-content" id="tab-program-api">
+                <div class="admin-card" style="margin-bottom: 18px;">
+                    <div class="admin-card-header">
+                        <h3><i class="fa-solid fa-plug-circle-bolt" style="color: #38bdf8;"></i> Koneksi Laravel API, CORS &amp; JWT Bearer Token</h3>
+                        <span id="adminW13JwtBadge" class="w13-badge w13-badge-warn">Belum Login</span>
+                    </div>
+                    <div class="admin-card-body">
+                        <div class="form-row">
+                            <div class="admin-form-group">
+                                <label>URL Laravel API (Cross-Origin)</label>
+                                <div style="display:flex; gap:8px;">
+                                    <input type="text" class="admin-form-control" id="adminW13BaseUrl" value="http://127.0.0.1:8000">
+                                    <button type="button" class="btn-admin-action" onclick="AdminApp.saveLaravelBaseUrl()">Simpan</button>
+                                </div>
+                            </div>
+                            <div class="admin-form-group">
+                                <label>Login JWT (POST /api/login)</label>
+                                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                                    <input type="email" class="admin-form-control" id="adminW13Email" value="user@example.com" style="flex:1; min-width:140px;">
+                                    <input type="password" class="admin-form-control" id="adminW13Password" value="password" style="flex:1; min-width:110px;">
+                                    <button type="button" class="btn-admin-action" onclick="AdminApp.loginLaravelJwt()">
+                                        <i class="fa-solid fa-key"></i> Login
+                                    </button>
+                                    <button type="button" class="btn-admin-action-outline" id="adminW13LogoutBtn" onclick="AdminApp.logoutLaravelJwt()" style="display:none;">
+                                        Logout
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div style="font-size:0.8rem; color: var(--text-muted); display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+                            <span>Origin Frontend: <code id="adminW13OriginCode">-</code></span>
+                            <span>Bearer Token: <code id="adminW13TokenCode">-</code></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="admin-card">
+                    <div class="admin-card-header">
+                        <h3><i class="fa-solid fa-layer-group" style="color: #34d399;"></i> Daftar Program dari Database Laravel (CRUD API)</h3>
+                        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                            <button type="button" class="btn-admin-action-outline" onclick="AdminApp.fetchLaravelPrograms()">
+                                <i class="fa-solid fa-arrows-rotate"></i> GET /api/programs
+                            </button>
+                            <button type="button" class="btn-admin-action" onclick="AdminApp.openAdminProgramModal()">
+                                <i class="fa-solid fa-plus"></i> Tambah Program (POST)
+                            </button>
+                        </div>
+                    </div>
+                    <div class="admin-card-body">
+                        <div class="table-responsive">
+                            <table class="admin-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Gambar</th>
+                                        <th>Nama Program</th>
+                                        <th>Deskripsi</th>
+                                        <th>Aksi (PUT / DELETE)</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adminW13ProgramsBody">
+                                    <tr><td colspan="5" style="text-align:center; padding:24px; color:var(--text-muted);">Klik Login &amp; GET /api/programs untuk memuat data dari Laravel.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
         </div>
     </main>
+
+    <!-- MODAL TAMBAH / EDIT PROGRAM ADMIN (WEEK 13) -->
+    <div class="admin-modal-overlay" id="adminProgramModal">
+        <div class="admin-modal">
+            <div class="admin-modal-header">
+                <h3 id="adminProgramModalTitle">Tambah Program Baru</h3>
+                <button class="btn-close-modal" onclick="AdminApp.closeAdminProgramModal()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="adminProgramForm" onsubmit="AdminApp.saveAdminProgram(event)">
+                <div class="admin-modal-body">
+                    <input type="hidden" id="adminProgramId">
+                    <div class="admin-form-group">
+                        <label>Nama Program *</label>
+                        <input type="text" class="admin-form-control" id="adminProgramName" required placeholder="Contoh: Ceramic Coating Specialist">
+                    </div>
+                    <div class="admin-form-group">
+                        <label>Deskripsi Program</label>
+                        <textarea class="admin-form-control" id="adminProgramDesc" rows="3" placeholder="Deskripsi program..."></textarea>
+                    </div>
+                    <div class="admin-form-group">
+                        <label>Upload Gambar (FormData - Opsional)</label>
+                        <input type="file" class="admin-form-control" id="adminProgramImage" accept="image/*">
+                    </div>
+                </div>
+                <div class="admin-modal-footer">
+                    <button type="button" class="btn-secondary" onclick="AdminApp.closeAdminProgramModal()">Batal</button>
+                    <button type="submit" class="btn-admin-action"><i class="fa-solid fa-check"></i> Simpan ke Laravel</button>
+                </div>
+            </form>
+        </div>
+    </div>
 
     <!-- MODAL TAMBAH / EDIT PRODUK -->
     <div class="admin-modal-overlay" id="productFormModal">
@@ -717,6 +824,7 @@
 
     <!-- Scripts -->
     <script src="js/data.js"></script>
+    <script src="js/api.js"></script>
     <script src="js/admin.js"></script>
 </body>
 </html>

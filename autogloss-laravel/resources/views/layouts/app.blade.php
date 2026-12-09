@@ -52,7 +52,7 @@
                             <div class="font-extrabold text-lg tracking-wider text-white flex items-center gap-1.5">
                                 AUTOGLOSS <span class="text-xs px-2 py-0.5 rounded-full bg-brand-crimson text-white font-bold uppercase tracking-widest">HUB</span>
                             </div>
-                            <p class="text-[11px] text-slate-400 font-medium">Laravel 11 &bull; Week 9–12</p>
+                            <p class="text-[11px] text-slate-400 font-medium">Laravel 13 &bull; Week 9–13</p>
                         </div>
                     </a>
                 </div>
@@ -83,13 +83,16 @@
                     <a href="{{ route('jwt.testing') }}" class="px-3 py-2 rounded-lg text-sm font-bold transition-all {{ request()->routeIs('jwt.testing') ? 'bg-amber-500 text-slate-900 shadow-md shadow-amber-500/20' : 'text-amber-400 hover:text-white hover:bg-slate-800' }}">
                         <i class="fa-solid fa-key mr-1.5"></i> W11 JWT
                     </a>
+                    <a href="{{ route('week13.integration') }}" class="px-3 py-2 rounded-lg text-sm font-bold transition-all {{ request()->routeIs('week13.*') ? 'bg-sky-600 text-white shadow-md shadow-sky-600/20' : 'text-sky-400 hover:text-white hover:bg-slate-800' }}">
+                        <i class="fa-solid fa-plug-circle-bolt mr-1.5"></i> W13 CORS
+                    </a>
                 </div>
 
                 <!-- Right Action / Info -->
                 <div class="flex items-center gap-3">
-                    <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                        Week 12: File Storage
+                    <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-sky-500/10 text-sky-400 border border-sky-500/20">
+                        <span class="w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span>
+                        Week 13: CORS &amp; API
                     </span>
                     <a href="{{ route('products.create') }}" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-gradient-to-r from-brand-crimson to-brand-crimsonDark text-white shadow-md hover:brightness-110 transition-all">
                         <i class="fa-solid fa-plus"></i>

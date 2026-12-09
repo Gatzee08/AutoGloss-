@@ -11,54 +11,41 @@ use Illuminate\Support\Str;
 class ProgramController extends Controller
 {
     /**
-     * GET /api/programs - Protected Endpoint (Week 11 & Week 12)
+     * GET /api/programs - Protected Endpoint (Week 11, Week 12 & Week 13)
      * Mengembalikan daftar program beserta path image dan URL publik.
      */
     public function index()
     {
-        $programs = Program::select('id', 'name', 'description', 'image')->get();
-
-        // Fallback jika tabel masih kosong sebelum di-seed
-        if ($programs->isEmpty()) {
-            $programs = collect([
-                [
-                    'id' => 1,
-                    'name' => 'Program A',
-                    'description' => 'AutoGloss Paint Protection Film (PPF) Training',
-                    'image' => null,
-                    'image_url' => null,
-                ],
-                [
-                    'id' => 2,
-                    'name' => 'Program B',
-                    'description' => 'Ceramic Coating Specialist Masterclass',
-                    'image' => null,
-                    'image_url' => null,
-                ],
-            ]);
-        }
+        $programs = Program::select('id', 'name', 'description', 'image')
+            ->orderBy('id', 'asc')
+            ->get();
 
         return response()->json([
+            'status' => 'success',
             'data' => $programs
         ], 200);
     }
 
     /**
-     * POST /api/programs - Tambah data program baru dengan File Upload & Validation (Protected)
+     * POST /api/programs - Tambah data program baru via JSON atau FormData (Protected)
      */
     public function store(Request $request)
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
-            'image' => 'required|image|max:2048',
+            'image' => 'nullable|image|max:2048',
         ], [
-            'image.required' => 'File gambar program wajib diunggah.',
-            'image.image' => 'File harus berupa gambar.',
+            'name.required' => 'Nama program wajib diisi.',
+            'name.max' => 'Nama program maksimal 255 karakter.',
+            'image.image' => 'File harus berupa gambar (JPG, PNG, WEBP, GIF).',
             'image.max' => 'Ukuran file gambar maksimal 2048 KB.',
         ]);
 
-        $path = $request->file('image')->store('programs', 'public');
+        $path = null;
+        if ($request->hasFile('image')) {
+            $path = $request->file('image')->store('programs', 'public');
+        }
 
         $program = Program::create([
             'name' => $validated['name'],
@@ -67,7 +54,10 @@ class ProgramController extends Controller
         ]);
 
         return response()->json([
-            'message' => 'Program berhasil ditambahkan beserta gambar',
+            'status' => 'success',
+            'message' => $path
+                ? 'Program berhasil ditambahkan beserta gambar'
+                : 'Program berhasil ditambahkan',
             'data' => $program
         ], 201);
     }
@@ -86,12 +76,13 @@ class ProgramController extends Controller
         }
 
         return response()->json([
+            'status' => 'success',
             'data' => $program
         ], 200);
     }
 
     /**
-     * PUT/PATCH /api/programs/{id} - Update program & optional replace image
+     * PUT/PATCH /api/programs/{id} (atau POST + _method=PUT untuk FormData) - Update program & optional replace image
      */
     public function update(Request $request, string $id)
     {
@@ -99,6 +90,7 @@ class ProgramController extends Controller
 
         if (!$program) {
             return response()->json([
+                'status' => 'error',
                 'message' => 'Program tidak ditemukan'
             ], 404);
         }
@@ -107,11 +99,16 @@ class ProgramController extends Controller
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
             'image' => 'nullable|image|max:2048',
+        ], [
+            'name.required' => 'Nama program wajib diisi.',
+            'name.max' => 'Nama program maksimal 255 karakter.',
+            'image.image' => 'File harus berupa gambar (JPG, PNG, WEBP, GIF).',
+            'image.max' => 'Ukuran file gambar maksimal 2048 KB.',
         ]);
 
         $data = [
             'name' => $validated['name'],
-            'description' => $validated['description'] ?? $program->description,
+            'description' => array_key_exists('description', $validated) ? $validated['description'] : $program->description,
         ];
 
         if ($request->hasFile('image')) {
@@ -124,6 +121,7 @@ class ProgramController extends Controller
         $program->update($data);
 
         return response()->json([
+            'status' => 'success',
             'message' => 'Program berhasil diperbarui',
             'data' => $program
         ], 200);
@@ -138,6 +136,7 @@ class ProgramController extends Controller
 
         if (!$program) {
             return response()->json([
+                'status' => 'error',
                 'message' => 'Program tidak ditemukan'
             ], 404);
         }
@@ -149,6 +148,7 @@ class ProgramController extends Controller
         $program->delete();
 
         return response()->json([
+            'status' => 'success',
             'message' => 'Program berhasil dihapus'
         ], 200);
     }

@@ -147,6 +147,10 @@ const StoreApp = {
 
             if (!Array.isArray(items) || items.length === 0) {
                 items = DataService.getProducts();
+            } else if (typeof LaravelApiService !== 'undefined') {
+                items = items.map(item => (item && (item.category_id !== undefined || typeof item.category === 'object'))
+                    ? LaravelApiService.normalizeLaravelProduct(item)
+                    : item);
             }
 
             // Feedback State 2: Success
@@ -385,6 +389,20 @@ const StoreApp = {
         this.fetchProducts();
     },
 
+    useLaravelProductsApi() {
+        const baseUrl = typeof LaravelApiService !== 'undefined'
+            ? LaravelApiService.getBaseUrl()
+            : 'http://127.0.0.1:8000';
+        const url = `${baseUrl}/api/products`;
+        const input = document.getElementById('inputCustomApiUrl');
+        if (input) input.value = url;
+        this.apiState.endpoint = url;
+        this.apiState.simulateError = false;
+        this.closeCustomApiModal();
+        this.showToast(`Menghubungkan katalog ke Laravel API: ${url}`, 'info');
+        this.fetchProducts();
+    },
+
     // ----------------------------------------------------
     // Promo Flash Sale Carousel / Grid (Task 02: Dynamic API Data)
     // ----------------------------------------------------
@@ -596,6 +614,7 @@ const StoreApp = {
         const promoSec = document.getElementById('promoSection');
         const catSec = document.getElementById('categoriesSection');
         const produkSec = document.getElementById('produk');
+        const programApiSec = document.getElementById('programApiSection');
         const cariSec = document.getElementById('cari');
         const pesananSec = document.getElementById('pesanan');
         const tentangSec = document.getElementById('tentang');
@@ -605,6 +624,7 @@ const StoreApp = {
             if (promoSec) promoSec.style.display = 'block';
             if (catSec) catSec.style.display = 'block';
             if (produkSec) produkSec.style.display = 'block';
+            if (programApiSec) programApiSec.style.display = 'block';
             if (cariSec) cariSec.classList.remove('active');
             if (pesananSec) pesananSec.classList.remove('active');
             if (tentangSec) tentangSec.classList.remove('active');
@@ -614,15 +634,29 @@ const StoreApp = {
             if (promoSec) promoSec.style.display = 'none';
             if (catSec) catSec.style.display = 'block';
             if (produkSec) produkSec.style.display = 'block';
+            if (programApiSec) programApiSec.style.display = 'none';
             if (cariSec) cariSec.classList.remove('active');
             if (pesananSec) pesananSec.classList.remove('active');
             if (tentangSec) tentangSec.classList.remove('active');
             if (produkSec) produkSec.scrollIntoView({ behavior: 'smooth' });
+        } else if (viewName === 'program-api') {
+            if (berandaSec) berandaSec.style.display = 'none';
+            if (promoSec) promoSec.style.display = 'none';
+            if (catSec) catSec.style.display = 'none';
+            if (produkSec) produkSec.style.display = 'none';
+            if (programApiSec) {
+                programApiSec.style.display = 'block';
+                programApiSec.scrollIntoView({ behavior: 'smooth' });
+            }
+            if (cariSec) cariSec.classList.remove('active');
+            if (pesananSec) pesananSec.classList.remove('active');
+            if (tentangSec) tentangSec.classList.remove('active');
         } else if (viewName === 'cari') {
             if (berandaSec) berandaSec.style.display = 'none';
             if (promoSec) promoSec.style.display = 'none';
             if (catSec) catSec.style.display = 'none';
             if (produkSec) produkSec.style.display = 'none';
+            if (programApiSec) programApiSec.style.display = 'none';
             if (cariSec) cariSec.classList.add('active');
             if (pesananSec) pesananSec.classList.remove('active');
             if (tentangSec) tentangSec.classList.remove('active');
@@ -634,6 +668,7 @@ const StoreApp = {
             if (promoSec) promoSec.style.display = 'none';
             if (catSec) catSec.style.display = 'none';
             if (produkSec) produkSec.style.display = 'none';
+            if (programApiSec) programApiSec.style.display = 'none';
             if (cariSec) cariSec.classList.remove('active');
             if (pesananSec) pesananSec.classList.add('active');
             if (tentangSec) tentangSec.classList.remove('active');
@@ -644,6 +679,7 @@ const StoreApp = {
             if (promoSec) promoSec.style.display = 'none';
             if (catSec) catSec.style.display = 'none';
             if (produkSec) produkSec.style.display = 'none';
+            if (programApiSec) programApiSec.style.display = 'none';
             if (cariSec) cariSec.classList.remove('active');
             if (pesananSec) pesananSec.classList.remove('active');
             if (tentangSec) tentangSec.classList.add('active');
@@ -1920,7 +1956,370 @@ Mohon dicek mutasi rekening / QRIS agar pembayarannya berhasil masuk dan pesanan
     }
 };
 
+// ====================================================================
+// WEEK 13: PROGRAM API INTEGRATION CONTROLLER (CORS + FETCH + JWT + CRUD)
+// ====================================================================
+const ProgramApiApp = {
+    programs: [],
+    editingId: null,
+
+    init() {
+        if (typeof LaravelApiService === 'undefined') return;
+        const baseInput = document.getElementById('w13ApiBaseUrlInput');
+        if (baseInput) baseInput.value = LaravelApiService.getBaseUrl();
+
+        this.updateOriginInfo();
+        this.updateAuthUI();
+
+        if (LaravelApiService.isAuthenticated()) {
+            this.fetchPrograms();
+        } else {
+            this.renderPrograms();
+        }
+    },
+
+    escapeHtml(str) {
+        return String(str ?? '').replace(/[&<>"']/g, ch => ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#39;'
+        }[ch]));
+    },
+
+    updateOriginInfo() {
+        const origin = window.location.origin || 'file://';
+        const baseUrl = LaravelApiService.getBaseUrl();
+        const isCross = LaravelApiService.isCrossOrigin();
+
+        const originEl = document.getElementById('w13OriginInfo');
+        const frontEl = document.getElementById('w13FrontendOriginCode');
+        const targetEl = document.getElementById('w13TargetApiCode');
+        const modeBadge = document.getElementById('w13CorsModeBadge');
+
+        if (originEl) originEl.textContent = `${origin} → ${baseUrl}`;
+        if (frontEl) frontEl.textContent = origin;
+        if (targetEl) targetEl.textContent = `${baseUrl}/api`;
+        if (modeBadge) {
+            modeBadge.textContent = isCross ? 'Cross-Origin (CORS)' : 'Same-Origin';
+            modeBadge.className = `w13-badge ${isCross ? 'w13-badge-blue' : 'w13-badge-green'}`;
+        }
+    },
+
+    saveBaseUrl() {
+        const input = document.getElementById('w13ApiBaseUrlInput');
+        if (!input || !input.value.trim()) {
+            StoreApp.showToast('URL Laravel API tidak boleh kosong!', 'error');
+            return;
+        }
+        const saved = LaravelApiService.setBaseUrl(input.value);
+        this.updateOriginInfo();
+        StoreApp.showToast(`URL Laravel API disimpan: ${saved}`, 'success');
+    },
+
+    updateAuthUI() {
+        const token = LaravelApiService.getToken();
+        const user = LaravelApiService.getUser();
+        const badge = document.getElementById('w13JwtStatusBadge');
+        const tokenEl = document.getElementById('w13TokenPreview');
+        const btnLogout = document.getElementById('w13BtnLogout');
+
+        if (token) {
+            if (badge) {
+                badge.textContent = user ? `Login: ${user.email}` : 'Token Aktif';
+                badge.className = 'w13-badge w13-badge-green';
+            }
+            if (tokenEl) tokenEl.textContent = `${token.substring(0, 28)}...`;
+            if (btnLogout) btnLogout.style.display = 'inline-flex';
+        } else {
+            if (badge) {
+                badge.textContent = 'Belum Login';
+                badge.className = 'w13-badge w13-badge-warn';
+            }
+            if (tokenEl) tokenEl.textContent = 'Belum ada token (silakan login)';
+            if (btnLogout) btnLogout.style.display = 'none';
+        }
+    },
+
+    fillDemoUser() {
+        const emailInput = document.getElementById('w13LoginEmail');
+        const passInput = document.getElementById('w13LoginPassword');
+        if (emailInput) emailInput.value = 'user@example.com';
+        if (passInput) passInput.value = 'password';
+        StoreApp.showToast('Kredensial demo Laravel diisi: user@example.com / password', 'info');
+    },
+
+    writeConsole(trace) {
+        const output = document.getElementById('w13ConsoleOutput');
+        const badge = document.getElementById('w13ConsoleBadge');
+        if (!trace || !output) return;
+
+        if (badge) {
+            badge.textContent = `${trace.method} · ${trace.status}`;
+            badge.className = `w13-badge ${trace.ok ? 'w13-badge-green' : 'w13-badge-red'}`;
+        }
+
+        const headerText = [
+            `[${trace.timestamp}] ${trace.method} ${trace.url} (${trace.durationMs} ms)`,
+            `Frontend Origin : ${trace.origin} (${trace.crossOrigin ? 'CROSS-ORIGIN / CORS' : 'SAME-ORIGIN'})`,
+            `Bearer Header   : ${trace.sentAuthHeader ? 'Authorization: Bearer <token>' : '(tidak dikirim)'}`,
+            `HTTP Status     : ${trace.status}`,
+            '',
+            'JSON Response:'
+        ].join('\n');
+
+        output.textContent = headerText + '\n' + JSON.stringify(trace.response, null, 2);
+    },
+
+    setStatusPill(text, state = 'idle') {
+        const pill = document.getElementById('w13ProgramStatusPill');
+        const label = document.getElementById('w13ProgramStatusText');
+        if (label) label.textContent = text;
+        if (pill) {
+            pill.className = `api-status-pill ${state === 'ok' ? 'success' : state === 'error' ? 'error' : state === 'loading' ? 'loading' : ''}`;
+        }
+    },
+
+    async handleLogin(e) {
+        if (e) e.preventDefault();
+        const email = document.getElementById('w13LoginEmail')?.value.trim() || '';
+        const password = document.getElementById('w13LoginPassword')?.value || '';
+
+        this.setStatusPill('Mengirim POST /api/login...', 'loading');
+        try {
+            const res = await LaravelApiService.login(email, password);
+            this.updateAuthUI();
+            this.writeConsole(res.trace);
+            StoreApp.showToast('Login JWT berhasil! Bearer token tersimpan.', 'success');
+            await this.fetchPrograms();
+        } catch (err) {
+            this.writeConsole(err.trace);
+            this.setStatusPill(err.message, 'error');
+            StoreApp.showToast(err.message, 'error');
+        }
+    },
+
+    async handleLogout() {
+        await LaravelApiService.logout();
+        this.programs = [];
+        this.updateAuthUI();
+        this.renderPrograms();
+        this.setStatusPill('Token dihapus. Silakan login kembali.', 'idle');
+        StoreApp.showToast('Logout API berhasil & Bearer token dihapus.', 'info');
+    },
+
+    async fetchPrograms() {
+        if (!LaravelApiService.isAuthenticated()) {
+            this.setStatusPill('Silakan Login API terlebih dahulu untuk Bearer Token.', 'error');
+            StoreApp.showToast('Login API dulu agar Bearer token tersedia.', 'error');
+            return;
+        }
+
+        this.setStatusPill('Mengambil data program (GET /api/programs)...', 'loading');
+        try {
+            const res = await LaravelApiService.getPrograms();
+            this.programs = Array.isArray(res.data?.data) ? res.data.data : [];
+            this.renderPrograms();
+            this.writeConsole(res.trace);
+            this.setStatusPill(`200 OK · ${this.programs.length} program dimuat dari Laravel`, 'ok');
+        } catch (err) {
+            this.writeConsole(err.trace);
+            this.setStatusPill(err.message, 'error');
+            StoreApp.showToast(err.message, 'error');
+        }
+    },
+
+    async testUnauthorized() {
+        this.setStatusPill('Menguji request tanpa Bearer Token...', 'loading');
+        try {
+            const res = await LaravelApiService.request('/api/programs', {
+                method: 'GET',
+                withAuth: false
+            });
+            this.writeConsole(res.trace);
+        } catch (err) {
+            this.writeConsole(err.trace);
+            if (err.status === 401) {
+                this.setStatusPill('401 Unauthorized terverifikasi (CORS + JwtMiddleware aktif)', 'ok');
+                StoreApp.showToast('Teruji! Request tanpa Bearer token ditolak HTTP 401.', 'success');
+            } else {
+                this.setStatusPill(err.message, 'error');
+                StoreApp.showToast(err.message, 'error');
+            }
+        }
+    },
+
+    renderPrograms() {
+        const grid = document.getElementById('w13ProgramsGrid');
+        const countEl = document.getElementById('w13ProgramCount');
+        if (countEl) countEl.textContent = `${this.programs.length} Program`;
+        if (!grid) return;
+
+        if (!LaravelApiService.isAuthenticated()) {
+            grid.innerHTML = `
+                <div class="w13-empty-state">
+                    <i class="fa-solid fa-key" style="font-size:2rem; color:#fbbf24; margin-bottom:10px;"></i>
+                    <h4 style="color:#fff; margin-bottom:6px;">Endpoint <code>/api/programs</code> Dilindungi JWT</h4>
+                    <p style="font-size:0.86rem; margin-bottom:14px;">Klik tombol <strong>Login API</strong> di atas untuk mendapatkan Bearer Token dan memuat data program langsung dari database Laravel.</p>
+                    <button type="button" class="btn-primary" onclick="ProgramApiApp.handleLogin()" style="padding:9px 18px; font-size:0.85rem;">
+                        <i class="fa-solid fa-right-to-bracket"></i> Login &amp; Muat Program Sekarang
+                    </button>
+                </div>
+            `;
+            return;
+        }
+
+        if (this.programs.length === 0) {
+            grid.innerHTML = `
+                <div class="w13-empty-state">
+                    <i class="fa-regular fa-folder-open" style="font-size:2rem; color:#64748b; margin-bottom:10px;"></i>
+                    <h4 style="color:#fff; margin-bottom:6px;">Belum Ada Program di Database</h4>
+                    <p style="font-size:0.86rem;">Klik <strong>Tambah Program (POST)</strong> untuk menambahkan program baru ke Laravel API.</p>
+                </div>
+            `;
+            return;
+        }
+
+        grid.innerHTML = this.programs.map(p => {
+            const imgUrl = p.image_url || (p.image ? `${LaravelApiService.getBaseUrl()}/storage/${p.image}` : null);
+            return `
+                <div class="w13-program-card">
+                    <div class="w13-program-thumb">
+                        ${imgUrl
+                            ? `<img src="${this.escapeHtml(imgUrl)}" alt="${this.escapeHtml(p.name)}" onerror="this.style.display='none'">`
+                            : `<div class="w13-program-thumb-empty"><i class="fa-regular fa-image" style="font-size:2rem;"></i><span>Tanpa Gambar</span></div>`
+                        }
+                        <span class="w13-program-id">PROGRAM #${p.id}</span>
+                    </div>
+                    <div class="w13-program-body">
+                        <h4>${this.escapeHtml(p.name)}</h4>
+                        <p>${this.escapeHtml(p.description || 'Tidak ada deskripsi program.')}</p>
+                        <div class="w13-program-actions">
+                            <button type="button" class="w13-btn-edit" onclick="ProgramApiApp.openEditModal(${p.id})">
+                                <i class="fa-solid fa-pen-to-square"></i> Edit (PUT)
+                            </button>
+                            <button type="button" class="w13-btn-delete" onclick="ProgramApiApp.deleteProgram(${p.id})">
+                                <i class="fa-solid fa-trash-can"></i> Hapus (DELETE)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    },
+
+    openCreateModal() {
+        if (!LaravelApiService.isAuthenticated()) {
+            StoreApp.showToast('Silakan Login API terlebih dahulu sebelum menambah data.', 'error');
+            return;
+        }
+        this.editingId = null;
+        document.getElementById('w13ModalTitle').innerHTML = '<i class="fa-solid fa-plus" style="color: var(--primary);"></i> Tambah Program Baru (POST)';
+        document.getElementById('w13ProgramId').value = '';
+        document.getElementById('w13ProgramName').value = '';
+        document.getElementById('w13ProgramDesc').value = '';
+        document.getElementById('w13ProgramImage').value = '';
+        document.getElementById('w13ImagePreviewWrap').style.display = 'none';
+        document.getElementById('programCrudModal').classList.add('active');
+    },
+
+    openEditModal(id) {
+        const prog = this.programs.find(p => Number(p.id) === Number(id));
+        if (!prog) return;
+        this.editingId = prog.id;
+        document.getElementById('w13ModalTitle').innerHTML = `<i class="fa-solid fa-pen-to-square" style="color: #38bdf8;"></i> Edit Program #${prog.id} (PUT)`;
+        document.getElementById('w13ProgramId').value = prog.id;
+        document.getElementById('w13ProgramName').value = prog.name || '';
+        document.getElementById('w13ProgramDesc').value = prog.description || '';
+        document.getElementById('w13ProgramImage').value = '';
+
+        const wrap = document.getElementById('w13ImagePreviewWrap');
+        const img = document.getElementById('w13ImagePreview');
+        if (prog.image_url) {
+            img.src = prog.image_url;
+            wrap.style.display = 'block';
+        } else {
+            wrap.style.display = 'none';
+        }
+        document.getElementById('programCrudModal').classList.add('active');
+    },
+
+    closeModal() {
+        document.getElementById('programCrudModal')?.classList.remove('active');
+        this.editingId = null;
+    },
+
+    previewImage(event) {
+        const file = event.target.files?.[0];
+        const wrap = document.getElementById('w13ImagePreviewWrap');
+        const img = document.getElementById('w13ImagePreview');
+        if (file && file.type.startsWith('image/')) {
+            const reader = new FileReader();
+            reader.onload = ev => {
+                img.src = ev.target.result;
+                wrap.style.display = 'block';
+            };
+            reader.readAsDataURL(file);
+        }
+    },
+
+    async submitProgramForm(e) {
+        e.preventDefault();
+        const name = document.getElementById('w13ProgramName').value.trim();
+        const description = document.getElementById('w13ProgramDesc').value.trim();
+        const fileInput = document.getElementById('w13ProgramImage');
+        const imageFile = fileInput?.files?.[0] || null;
+
+        if (!name) {
+            StoreApp.showToast('Nama program wajib diisi!', 'error');
+            return;
+        }
+
+        const btn = document.getElementById('w13BtnSaveProgram');
+        if (btn) btn.disabled = true;
+
+        try {
+            let res;
+            if (this.editingId) {
+                this.setStatusPill(`Mengupdate Program #${this.editingId}...`, 'loading');
+                res = await LaravelApiService.updateProgram(this.editingId, { name, description, imageFile });
+                StoreApp.showToast(`Program #${this.editingId} berhasil diperbarui!`, 'success');
+            } else {
+                this.setStatusPill('Menyimpan Program baru (POST /api/programs)...', 'loading');
+                res = await LaravelApiService.createProgram({ name, description, imageFile });
+                StoreApp.showToast('Program baru berhasil disimpan ke database Laravel!', 'success');
+            }
+            this.writeConsole(res.trace);
+            this.closeModal();
+            await this.fetchPrograms();
+        } catch (err) {
+            this.writeConsole(err.trace);
+            this.setStatusPill(err.message, 'error');
+            StoreApp.showToast(err.message, 'error');
+        } finally {
+            if (btn) btn.disabled = false;
+        }
+    },
+
+    async deleteProgram(id) {
+        if (!confirm(`Hapus Program #${id} dari database Laravel?`)) return;
+        this.setStatusPill(`Menghapus Program #${id} (DELETE)...`, 'loading');
+        try {
+            const res = await LaravelApiService.deleteProgram(id);
+            this.writeConsole(res.trace);
+            StoreApp.showToast(`Program #${id} berhasil dihapus!`, 'success');
+            await this.fetchPrograms();
+        } catch (err) {
+            this.writeConsole(err.trace);
+            this.setStatusPill(err.message, 'error');
+            StoreApp.showToast(err.message, 'error');
+        }
+    }
+};
+
 // Initialize on DOMContentLoaded
 document.addEventListener('DOMContentLoaded', () => {
     StoreApp.init();
+    ProgramApiApp.init();
 });

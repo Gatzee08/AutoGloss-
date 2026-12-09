@@ -32,16 +32,32 @@ const AdminApp = {
      * TASK 01 & TASK 02: Sinkronisasi Data REST API ke Admin Panel
      */
     async syncWithRestApi() {
-        this.showToast('Menghubungkan ke REST API & mengambil data terbaru...', 'info');
+        this.showToast('Menghubungkan ke Laravel REST API & mengambil data terbaru...', 'info');
         try {
-            const items = await DataService.fetchProductsFromApi('data/products.json', { simulateDelay: 600 });
+            let items = [];
+            if (typeof LaravelApiService !== 'undefined') {
+                const res = await LaravelApiService.request('/api/products', { method: 'GET', withAuth: false });
+                const raw = Array.isArray(res.data?.data) ? res.data.data : [];
+                items = raw.map(item => LaravelApiService.normalizeLaravelProduct(item));
+                DataService.saveProducts(items);
+            } else {
+                items = await DataService.fetchProductsFromApi('data/products.json', { simulateDelay: 600 });
+            }
             this.renderProductsTable();
             this.renderStockTable();
             this.renderDashboard();
-            this.showToast(`Berhasil sinkronisasi ${items.length} produk dari REST API!`, 'success');
+            this.showToast(`Berhasil sinkronisasi ${items.length} produk dari Laravel REST API!`, 'success');
         } catch (err) {
-            console.error('[Admin REST API Sync Error]:', err);
-            this.showToast('Gagal sinkron REST API: ' + err.message, 'error');
+            console.warn('[Admin REST API Sync Fallback]:', err);
+            try {
+                const items = await DataService.fetchProductsFromApi('data/products.json', { simulateDelay: 300 });
+                this.renderProductsTable();
+                this.renderStockTable();
+                this.renderDashboard();
+                this.showToast(`Server Laravel belum aktif; sinkron lokal ${items.length} produk.`, 'info');
+            } catch (fallbackErr) {
+                this.showToast('Gagal sinkron REST API: ' + fallbackErr.message, 'error');
+            }
         }
     },
 
@@ -92,6 +108,7 @@ const AdminApp = {
             produk: 'Manajemen Katalog Produk & Promo',
             stok: 'Pengawasan Stok & Inventaris',
             pesanan: 'Kelola Pesanan (Pick Up & Delivery)',
+            'program-api': 'Program & API Integration (Week 13)',
             pelanggan: 'Database Pelanggan',
             pengaturan: 'Pengaturan Toko & Layanan'
         };
@@ -104,6 +121,7 @@ const AdminApp = {
         if (tabName === 'produk') this.renderProductsTable();
         if (tabName === 'stok') this.renderStockTable();
         if (tabName === 'pesanan') this.renderOrdersTable();
+        if (tabName === 'program-api') this.initProgramApiTab();
         if (tabName === 'pelanggan') this.renderCustomersTable();
     },
 
@@ -1078,6 +1096,176 @@ const AdminApp = {
             DataService.resetToDefault();
             AdminAuth.applyUnauthenticatedState();
             alert('Semua data toko berhasil di-reset ke kondisi awal! Silakan login kembali dengan username: admin dan sandi: admin123.');
+        }
+    },
+
+    // ----------------------------------------------------
+    // Week 13: Program & Laravel API Integration Tab
+    // ----------------------------------------------------
+    laravelPrograms: [],
+    editingLaravelProgramId: null,
+
+    initProgramApiTab() {
+        if (typeof LaravelApiService === 'undefined') return;
+        const baseInput = document.getElementById('adminW13BaseUrl');
+        const originCode = document.getElementById('adminW13OriginCode');
+        if (baseInput) baseInput.value = LaravelApiService.getBaseUrl();
+        if (originCode) originCode.textContent = window.location.origin;
+
+        this.updateAdminJwtUI();
+        if (LaravelApiService.isAuthenticated()) {
+            this.fetchLaravelPrograms();
+        }
+    },
+
+    updateAdminJwtUI() {
+        if (typeof LaravelApiService === 'undefined') return;
+        const token = LaravelApiService.getToken();
+        const badge = document.getElementById('adminW13JwtBadge');
+        const tokenCode = document.getElementById('adminW13TokenCode');
+        const logoutBtn = document.getElementById('adminW13LogoutBtn');
+
+        if (token) {
+            if (badge) badge.textContent = 'JWT Aktif';
+            if (tokenCode) tokenCode.textContent = token.substring(0, 28) + '...';
+            if (logoutBtn) logoutBtn.style.display = 'inline-flex';
+        } else {
+            if (badge) badge.textContent = 'Belum Login';
+            if (tokenCode) tokenCode.textContent = '-';
+            if (logoutBtn) logoutBtn.style.display = 'none';
+        }
+    },
+
+    saveLaravelBaseUrl() {
+        const val = document.getElementById('adminW13BaseUrl')?.value.trim();
+        if (!val) return;
+        LaravelApiService.setBaseUrl(val);
+        AdminAuth.showToast('URL Laravel API diperbarui: ' + val, 'success');
+    },
+
+    async loginLaravelJwt() {
+        const email = document.getElementById('adminW13Email')?.value.trim() || '';
+        const password = document.getElementById('adminW13Password')?.value || '';
+        try {
+            await LaravelApiService.login(email, password);
+            this.updateAdminJwtUI();
+            AdminAuth.showToast('Login JWT Laravel berhasil!', 'success');
+            await this.fetchLaravelPrograms();
+        } catch (err) {
+            AdminAuth.showToast(err.message, 'error');
+        }
+    },
+
+    async logoutLaravelJwt() {
+        await LaravelApiService.logout();
+        this.laravelPrograms = [];
+        this.updateAdminJwtUI();
+        this.renderAdminProgramsTable();
+        AdminAuth.showToast('Token JWT dihapus.', 'success');
+    },
+
+    async fetchLaravelPrograms() {
+        if (!LaravelApiService.isAuthenticated()) {
+            AdminAuth.showToast('Silakan Login JWT terlebih dahulu.', 'error');
+            return;
+        }
+        try {
+            const res = await LaravelApiService.getPrograms();
+            this.laravelPrograms = Array.isArray(res.data?.data) ? res.data.data : [];
+            this.renderAdminProgramsTable();
+        } catch (err) {
+            AdminAuth.showToast(err.message, 'error');
+        }
+    },
+
+    renderAdminProgramsTable() {
+        const tbody = document.getElementById('adminW13ProgramsBody');
+        if (!tbody) return;
+        if (!this.laravelPrograms.length) {
+            tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:24px; color:var(--text-muted);">Belum ada data program yang dimuat.</td></tr>';
+            return;
+        }
+        const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        tbody.innerHTML = this.laravelPrograms.map(p => {
+            const imgUrl = p.image_url || (p.image ? `${LaravelApiService.getBaseUrl()}/storage/${p.image}` : '');
+            return `
+                <tr>
+                    <td><strong>#${p.id}</strong></td>
+                    <td>${imgUrl ? `<img src="${esc(imgUrl)}" class="table-img" alt="${esc(p.name)}">` : '<span style="color:var(--text-muted)">-</span>'}</td>
+                    <td><strong>${esc(p.name)}</strong></td>
+                    <td>${esc(p.description || '-')}</td>
+                    <td>
+                        <div class="action-btn-group">
+                            <button class="btn-icon-action" onclick="AdminApp.openAdminProgramModal(${p.id})" title="Edit Program"><i class="fa-solid fa-pen-to-square"></i></button>
+                            <button class="btn-icon-action delete" onclick="AdminApp.deleteAdminProgram(${p.id})" title="Hapus Program"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    },
+
+    openAdminProgramModal(id = null) {
+        if (!LaravelApiService.isAuthenticated()) {
+            AdminAuth.showToast('Silakan Login JWT terlebih dahulu.', 'error');
+            return;
+        }
+        this.editingLaravelProgramId = id;
+        const modal = document.getElementById('adminProgramModal');
+        const title = document.getElementById('adminProgramModalTitle');
+        document.getElementById('adminProgramImage').value = '';
+
+        if (id) {
+            const prog = this.laravelPrograms.find(x => Number(x.id) === Number(id));
+            if (!prog) return;
+            title.textContent = `Edit Program #${prog.id}`;
+            document.getElementById('adminProgramId').value = prog.id;
+            document.getElementById('adminProgramName').value = prog.name || '';
+            document.getElementById('adminProgramDesc').value = prog.description || '';
+        } else {
+            title.textContent = 'Tambah Program Baru';
+            document.getElementById('adminProgramId').value = '';
+            document.getElementById('adminProgramName').value = '';
+            document.getElementById('adminProgramDesc').value = '';
+        }
+        modal.classList.add('active');
+    },
+
+    closeAdminProgramModal() {
+        document.getElementById('adminProgramModal')?.classList.remove('active');
+        this.editingLaravelProgramId = null;
+    },
+
+    async saveAdminProgram(e) {
+        e.preventDefault();
+        const name = document.getElementById('adminProgramName').value.trim();
+        const description = document.getElementById('adminProgramDesc').value.trim();
+        const imageFile = document.getElementById('adminProgramImage')?.files?.[0] || null;
+        if (!name) return;
+
+        try {
+            if (this.editingLaravelProgramId) {
+                await LaravelApiService.updateProgram(this.editingLaravelProgramId, { name, description, imageFile });
+                AdminAuth.showToast('Program berhasil diperbarui via Laravel API!', 'success');
+            } else {
+                await LaravelApiService.createProgram({ name, description, imageFile });
+                AdminAuth.showToast('Program baru berhasil ditambahkan via Laravel API!', 'success');
+            }
+            this.closeAdminProgramModal();
+            await this.fetchLaravelPrograms();
+        } catch (err) {
+            AdminAuth.showToast(err.message, 'error');
+        }
+    },
+
+    async deleteAdminProgram(id) {
+        if (!confirm(`Hapus Program #${id} dari Laravel API?`)) return;
+        try {
+            await LaravelApiService.deleteProgram(id);
+            AdminAuth.showToast('Program berhasil dihapus!', 'success');
+            await this.fetchLaravelPrograms();
+        } catch (err) {
+            AdminAuth.showToast(err.message, 'error');
         }
     }
 };

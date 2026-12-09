@@ -1,0 +1,162 @@
+{
+  "info": {
+    "name": "AutoGloss Week 13 - CORS & API Integration",
+    "_postman_id": "a7f902d1-3d13-4b5e-a123-778899001300",
+    "description": "Koleksi pengujian Materi Week 13: CORS & API Integration (Preflight OPTIONS, Login JWT, GET/POST/PUT/DELETE /api/programs dengan Origin frontend & FormData).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01. CORS Preflight (OPTIONS /api/programs)",
+      "request": {
+        "method": "OPTIONS",
+        "header": [
+          { "key": "Origin", "value": "http://localhost:3000" },
+          { "key": "Access-Control-Request-Method", "value": "GET" },
+          { "key": "Access-Control-Request-Headers", "value": "Authorization, Content-Type" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/programs",
+          "host": ["{{base_url}}"],
+          "path": ["api", "programs"]
+        }
+      }
+    },
+    {
+      "name": "02. Login JWT (POST /api/login)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "var jsonData = pm.response.json();",
+              "if (jsonData.access_token) {",
+              "    pm.collectionVariables.set(\"access_token\", jsonData.access_token);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Origin", "value": "http://localhost:3000" },
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"user@example.com\",\n  \"password\": \"password\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/login",
+          "host": ["{{base_url}}"],
+          "path": ["api", "login"]
+        }
+      }
+    },
+    {
+      "name": "03. GET Programs (Bearer Token + Origin)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Origin", "value": "http://localhost:3000" },
+          { "key": "Authorization", "value": "Bearer {{access_token}}" },
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/programs",
+          "host": ["{{base_url}}"],
+          "path": ["api", "programs"]
+        }
+      }
+    },
+    {
+      "name": "04. POST Program (JSON)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Origin", "value": "http://localhost:3000" },
+          { "key": "Authorization", "value": "Bearer {{access_token}}" },
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Program Detailing Week 13\",\n  \"description\": \"Ditambahkan via REST API JSON\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/programs",
+          "host": ["{{base_url}}"],
+          "path": ["api", "programs"]
+        }
+      }
+    },
+    {
+      "name": "05. POST Program (FormData Upload)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Origin", "value": "http://localhost:3000" },
+          { "key": "Authorization", "value": "Bearer {{access_token}}" },
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            { "key": "name", "value": "Program Coating Pro", "type": "text" },
+            { "key": "description", "value": "Upload gambar via FormData", "type": "text" },
+            { "key": "image", "type": "file", "src": "" }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/api/programs",
+          "host": ["{{base_url}}"],
+          "path": ["api", "programs"]
+        }
+      }
+    },
+    {
+      "name": "06. PUT Program (Update)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Origin", "value": "http://localhost:3000" },
+          { "key": "Authorization", "value": "Bearer {{access_token}}" },
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Program Detailing Week 13 (Updated)\",\n  \"description\": \"Diperbarui via PUT /api/programs/{id}\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/programs/1",
+          "host": ["{{base_url}}"],
+          "path": ["api", "programs", "1"]
+        }
+      }
+    },
+    {
+      "name": "07. DELETE Program",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          { "key": "Origin", "value": "http://localhost:3000" },
+          { "key": "Authorization", "value": "Bearer {{access_token}}" },
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/programs/4",
+          "host": ["{{base_url}}"],
+          "path": ["api", "programs", "4"]
+        }
+      }
+    }
+  ],
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:8000" },
+    { "key": "access_token", "value": "" }
+  ]
+}
