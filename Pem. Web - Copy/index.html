@@ -3,12 +3,24 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AutoGloss Hub | Toko Cat Mobil, Bangunan & Aksesoris Terlengkap</title>
-    <meta name="description" content="Pusat penjualan cat mobil polyurethane, epoxy, clear coat, cat tembok, cat kayu, cat besi & aksesoris spray gun dengan fitur Ambil di Toko (Pick Up) dan Pengantaran Kilat.">
-    
-    <!-- Google Fonts -->
+    <title>AutoGloss Hub | Toko Cat Mobil, Bangunan &amp; Aksesoris Terlengkap</title>
+    <meta name="description" content="Pusat penjualan cat mobil polyurethane, epoxy, clear coat, cat tembok, cat kayu, cat besi &amp; aksesoris spray gun dengan fitur Ambil di Toko (Pick Up) dan Pengantaran Kilat.">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="http://localhost:3000/">
+
+    <!-- Open Graph Metadata (Week 14 SEO) -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="AutoGloss Paint Hub">
+    <meta property="og:locale" content="id_ID">
+    <meta property="og:title" content="AutoGloss Hub | Toko Cat Mobil, Bangunan &amp; Aksesoris Terlengkap">
+    <meta property="og:description" content="Pusat penjualan cat mobil polyurethane, epoxy, clear coat, cat tembok, cat kayu, cat besi &amp; program pelatihan coating resmi.">
+    <meta property="og:url" content="http://localhost:3000/">
+    <meta property="og:image" content="https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&w=800&q=80">
+
+    <!-- Resource Hints (LCP & Asset Optimization) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://images.unsplash.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     
     <!-- Font Awesome Icons -->
@@ -41,8 +53,8 @@
                     <i class="fa-solid fa-spray-can-sparkles"></i>
                 </div>
                 <div class="brand-text">
-                    <h1>AUTOGLOSS</h1>
-                    <span>PAINT & COATING HUB</span>
+                    <span class="brand-name">AUTOGLOSS</span>
+                    <span>PAINT &amp; COATING HUB</span>
                 </div>
             </a>
 
@@ -90,9 +102,9 @@
                             <i class="fa-solid fa-award"></i>
                             <span>Pusat Cat Mobil & Bangunan Terpercaya</span>
                         </div>
-                        <h2 class="hero-title">
-                            Kilau Sempurna, Presisi Warna <span class="highlight">Otomotif & Eksterior</span>
-                        </h2>
+                        <h1 class="hero-title">
+                            Kilau Sempurna, Presisi Warna <span class="highlight">Otomotif &amp; Eksterior</span>
+                        </h1>
                         <p class="hero-desc">
                             Sedia cat mobil polyurethane (PU), clear coat wet-look tahan gores, epoxy anti-karat, cat tembok interior & eksterior berteknologi komputer, serta aksesoris spray gun profesional. Siap ambil langsung di toko atau kami antarkan ke lokasi Anda.
                         </p>
@@ -136,7 +148,7 @@
                     <div class="hero-visual">
                         <div class="hero-card">
                             <div class="hero-image-wrapper">
-                                <img src="https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&w=800&q=80" alt="SuperGloss Candy Red Metallic Automotive Paint">
+                                <img src="https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&w=800&q=80" alt="SuperGloss Candy Red Metallic Automotive Paint" width="800" height="520" fetchpriority="high" decoding="async">
                                 <div class="hero-floating-badge">
                                     <span class="floating-dot"></span>
                                     <span>Produk Terlaris Minggu Ini</span>
@@ -564,7 +576,7 @@
 
                     <div class="about-visual">
                         <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); overflow: hidden; padding: 16px;">
-                            <img src="https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=800&q=80" alt="Workshop AutoGloss" style="border-radius: var(--radius-md); width: 100%; height: 320px; object-fit: cover;">
+                            <img src="https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=800&q=80" alt="Workshop AutoGloss — Oplos Warna Komputer dan Studio Pengecatan ISO" width="800" height="320" loading="lazy" decoding="async" style="border-radius: var(--radius-md); width: 100%; height: 320px; object-fit: cover;">
                             <div style="padding: 16px 8px 4px; display: flex; justify-content: space-between; align-items: center;">
                                 <div>
                                     <h4 style="color: #fff; font-size: 1.05rem;">AutoGloss Master Workshop</h4>
@@ -995,9 +1007,9 @@
         </div>
     </div>
 
-    <!-- Scripts -->
-    <script src="js/data.js"></script>
-    <script src="js/api.js"></script>
-    <script src="js/store.js"></script>
+    <!-- Scripts (Deferred for non-blocking rendering & better LCP/INP) -->
+    <script src="js/data.js" defer></script>
+    <script src="js/api.js" defer></script>
+    <script src="js/store.js" defer></script>
 </body>
 </html>

@@ -1,6 +1,8 @@
 @extends('layouts.app')
 
-@section('title', 'Detail Produk ' . $product->name . ' - AutoGloss')
+@section('title', $product->name . ' | Produk AutoGloss Paint Hub')
+@section('meta_description', \Illuminate\Support\Str::limit(strip_tags($product->description ?: 'Spesifikasi dan harga ' . $product->name . ' di AutoGloss Paint Hub.'), 155))
+@section('canonical', route('products.show', $product->id))
 
 @section('content')
 <div class="max-w-5xl mx-auto space-y-6">
@@ -31,7 +33,7 @@
         <!-- Product Image -->
         <div class="space-y-4">
             <div class="h-80 w-full rounded-2xl bg-slate-900 border border-slate-700 overflow-hidden relative">
-                <img src="{{ $product->image_url }}" alt="{{ $product->name }}" class="w-full h-full object-cover">
+                <img src="{{ $product->image_url }}" alt="{{ $product->name }}" width="600" height="400" fetchpriority="high" decoding="async" class="w-full h-full object-cover">
                 @if($product->badge)
                     <span class="absolute top-4 left-4 px-3 py-1 rounded-md text-xs font-black uppercase bg-brand-crimson text-white shadow-md">
                         {{ $product->badge }}

@@ -473,9 +473,9 @@ const StoreApp = {
         // Filter by Search Query (live search pada API data)
         if (this.searchQuery.trim() !== '') {
             const q = this.searchQuery.toLowerCase();
-            products = products.filter(p => 
-                p.name.toLowerCase().includes(q) || 
-                p.category.toLowerCase().includes(q) || 
+            products = products.filter(p =>
+                p.name.toLowerCase().includes(q) ||
+                p.category.toLowerCase().includes(q) ||
                 p.subCategory.toLowerCase().includes(q) ||
                 (p.description && p.description.toLowerCase().includes(q))
             );
@@ -517,12 +517,12 @@ const StoreApp = {
             badgeHtml = `<span class="badge-tag badge-promo"><i class="fa-solid fa-tag"></i> PROMO</span>`;
         }
 
-        const discountBadge = p.isPromo && p.discountPercent > 0 
-            ? `<span class="badge-discount-percent">-${p.discountPercent}%</span>` 
+        const discountBadge = p.isPromo && p.discountPercent > 0
+            ? `<span class="badge-discount-percent">-${p.discountPercent}%</span>`
             : '';
 
-        const origPriceHtml = p.isPromo && p.originalPrice > p.price 
-            ? `<div class="orig-price">${formatRupiah(p.originalPrice)}</div>` 
+        const origPriceHtml = p.isPromo && p.originalPrice > p.price
+            ? `<div class="orig-price">${formatRupiah(p.originalPrice)}</div>`
             : '';
 
         let stockLabel = `Stok: ${p.stock}`;
@@ -536,9 +536,9 @@ const StoreApp = {
         }
 
         return `
-            <div class="product-card" data-id="${p.id}">
+            <article class="product-card" data-id="${p.id}">
                 <div class="product-card-top">
-                    <img src="${p.image}" alt="${p.name}" class="product-card-img" onerror="this.src='https://images.unsplash.com/photo-1589939705384-5185137a7f0f?auto=format&fit=crop&w=600&q=80'">
+                    <img src="${p.image}" alt="${p.name} — ${p.category} AutoGloss" width="600" height="400" loading="lazy" decoding="async" class="product-card-img" onerror="this.src='https://images.unsplash.com/photo-1589939705384-5185137a7f0f?auto=format&fit=crop&w=600&q=80'">
                     ${badgeHtml}
                     ${discountBadge}
                     <div class="quick-view-overlay">
@@ -570,7 +570,7 @@ const StoreApp = {
                         </button>
                     </div>
                 </div>
-            </div>
+            </article>
         `;
     },
 
@@ -598,7 +598,50 @@ const StoreApp = {
         if (catalogSec) catalogSec.scrollIntoView({ behavior: 'smooth' });
     },
 
+    updateSeoMetadata(viewName) {
+        const seoMap = {
+            'beranda': {
+                title: 'AutoGloss Hub | Toko Cat Mobil, Bangunan & Aksesoris Terlengkap',
+                description: 'Pusat penjualan cat mobil polyurethane, epoxy, clear coat, cat tembok, cat kayu, cat besi & aksesoris spray gun dengan fitur Ambil di Toko dan Pengantaran Kilat.',
+                path: '/'
+            },
+            'produk': {
+                title: 'Katalog Produk Cat Mobil & Bangunan | AutoGloss Hub',
+                description: 'Jelajahi koleksi lengkap cat mobil polyurethane, clear coat wet-look, cat tembok, cat kayu, dan aksesoris spray gun AutoGloss Hub.',
+                path: '/#produk'
+            },
+            'program-api': {
+                title: 'Program Pelatihan & Kemitraan AutoGloss | AutoGloss Hub',
+                description: 'Daftar program pelatihan ceramic coating, sertifikasi PPF, dan kemitraan bengkel body repair terhubung langsung dengan Laravel REST API.',
+                path: '/#program-api'
+            },
+            'cari': {
+                title: 'Cari Produk Cat & Aksesoris | AutoGloss Hub',
+                description: 'Temukan produk cat mobil, cat tembok, clear coat, thinner, dan peralatan bengkel sesuai kebutuhan Anda di AutoGloss Hub.',
+                path: '/#cari'
+            },
+            'pesanan': {
+                title: 'Lacak Status & Riwayat Pesanan | AutoGloss Hub',
+                description: 'Pantau status oplos cat, jadwal Pick Up di toko, atau pelacakan pengiriman armada AutoGloss Hub.',
+                path: '/#pesanan'
+            },
+            'tentang': {
+                title: 'Tentang Toko & Cabang Pick Up | AutoGloss Hub',
+                description: 'Profil AutoGloss Paint & Coating Hub, teknologi oplos warna spectrophotometer, serta daftar cabang gerai Pick Up resmi.',
+                path: '/#tentang'
+            }
+        };
+
+        const meta = seoMap[viewName] || seoMap['beranda'];
+        document.title = meta.title;
+        const descEl = document.querySelector('meta[name="description"]');
+        if (descEl) descEl.setAttribute('content', meta.description);
+        const canonEl = document.querySelector('link[rel="canonical"]');
+        if (canonEl) canonEl.setAttribute('href', window.location.origin + meta.path);
+    },
+
     switchView(viewName) {
+        this.updateSeoMetadata(viewName);
         // Views: 'beranda' | 'produk' | 'cari' | 'pesanan' | 'tentang'
         const navLinks = document.querySelectorAll('.nav-link');
         navLinks.forEach(link => {
@@ -704,8 +747,8 @@ const StoreApp = {
         const container = document.getElementById('productDetailContent');
         if (!modal || !container) return;
 
-        const origPriceHtml = product.isPromo && product.originalPrice > product.price 
-            ? `<span class="orig">${formatRupiah(product.originalPrice)}</span>` 
+        const origPriceHtml = product.isPromo && product.originalPrice > product.price
+            ? `<span class="orig">${formatRupiah(product.originalPrice)}</span>`
             : '';
 
         const featuresHtml = (product.features || []).map(f => `
@@ -1189,8 +1232,8 @@ const StoreApp = {
 
         if (summarySubtotal) summarySubtotal.innerText = formatRupiah(subtotal);
         if (summaryShipping) {
-            summaryShipping.innerText = this.selectedFulfillment === 'pickup' 
-                ? 'Rp 0 (GRATIS PICK UP)' 
+            summaryShipping.innerText = this.selectedFulfillment === 'pickup'
+                ? 'Rp 0 (GRATIS PICK UP)'
                 : formatRupiah(shippingFee);
         }
 
@@ -1262,7 +1305,7 @@ const StoreApp = {
         const discount = this.appliedVoucher ? this.appliedVoucher.discount : 0;
         const grandTotal = Math.max(0, subtotal + shippingFee - discount);
 
-        const orderId = 'ORD-' + new Date().toISOString().slice(0,10).replace(/-/g,'') + '-' + Math.floor(100 + Math.random() * 900);
+        const orderId = 'ORD-' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '-' + Math.floor(100 + Math.random() * 900);
 
         // Every new order starts as BELUM LUNAS.
         // It becomes LUNAS only after an admin explicitly confirms the payment.
@@ -1642,9 +1685,9 @@ Mohon bantuannya untuk diverifikasi mutasi rekening / QRIS agar pembayarannya be
 
         if (searchQuery.trim() !== '') {
             const q = searchQuery.toLowerCase().trim();
-            orders = orders.filter(o => 
-                o.orderId.toLowerCase().includes(q) || 
-                o.customerPhone.includes(q) || 
+            orders = orders.filter(o =>
+                o.orderId.toLowerCase().includes(q) ||
+                o.customerPhone.includes(q) ||
                 o.customerName.toLowerCase().includes(q)
             );
         }
@@ -1666,7 +1709,7 @@ Mohon bantuannya untuk diverifikasi mutasi rekening / QRIS agar pembayarannya be
             const isRejected = !isPaid && (o.paymentStatus?.includes('Ditolak') || o.paymentStatus?.includes('Belum Masuk'));
             const isPendingAdmin = !isPaid && !isRejected && o.orderStatus !== 'Dibatalkan';
 
-            const fulfillmentBadge = isPickup 
+            const fulfillmentBadge = isPickup
                 ? `<span class="fulfillment-badge fulfillment-pickup"><i class="fa-solid fa-store"></i> AMBIL DI TOKO (PICK UP)</span>`
                 : `<span class="fulfillment-badge fulfillment-delivery"><i class="fa-solid fa-truck-fast"></i> PENGANTARAN (DELIVERY)</span>`;
 
@@ -1721,7 +1764,7 @@ Mohon bantuannya untuk diverifikasi mutasi rekening / QRIS agar pembayarannya be
                 </div>
             `).join('');
 
-            const locationInfo = isPickup 
+            const locationInfo = isPickup
                 ? `<span style="font-size: 0.8rem; color: var(--text-muted);"><i class="fa-solid fa-location-dot"></i> Ambil di: <strong>${o.pickupLocation}</strong> (${o.pickupDateTime})</span>`
                 : `<span style="font-size: 0.8rem; color: var(--text-muted);"><i class="fa-solid fa-map-pin"></i> Dikirim ke: <strong>${o.deliveryAddress}</strong> via ${o.deliveryCourier}</span>`;
 
@@ -2183,17 +2226,22 @@ const ProgramApiApp = {
 
         grid.innerHTML = this.programs.map(p => {
             const imgUrl = p.image_url || (p.image ? `${LaravelApiService.getBaseUrl()}/storage/${p.image}` : null);
+            const slug = p.slug || String(p.name || p.id).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+            const seoLink = `${LaravelApiService.getBaseUrl()}/programs/${slug}`;
             return `
-                <div class="w13-program-card">
+                <article class="w13-program-card">
                     <div class="w13-program-thumb">
                         ${imgUrl
-                            ? `<img src="${this.escapeHtml(imgUrl)}" alt="${this.escapeHtml(p.name)}" onerror="this.style.display='none'">`
-                            : `<div class="w13-program-thumb-empty"><i class="fa-regular fa-image" style="font-size:2rem;"></i><span>Tanpa Gambar</span></div>`
-                        }
+                    ? `<img src="${this.escapeHtml(imgUrl)}" alt="${this.escapeHtml(p.name)} — Program AutoGloss" width="800" height="450" loading="lazy" decoding="async" onerror="this.style.display='none'">`
+                    : `<div class="w13-program-thumb-empty" aria-hidden="true"><i class="fa-regular fa-image" style="font-size:2rem;"></i><span>Tanpa Gambar</span></div>`
+                }
                         <span class="w13-program-id">PROGRAM #${p.id}</span>
                     </div>
                     <div class="w13-program-body">
-                        <h4>${this.escapeHtml(p.name)}</h4>
+                        <a href="${this.escapeHtml(seoLink)}" target="_blank" rel="noopener" class="w13-program-slug" title="Buka halaman SEO Laravel">
+                            /programs/${this.escapeHtml(slug)}
+                        </a>
+                        <h3>${this.escapeHtml(p.name)}</h3>
                         <p>${this.escapeHtml(p.description || 'Tidak ada deskripsi program.')}</p>
                         <div class="w13-program-actions">
                             <button type="button" class="w13-btn-edit" onclick="ProgramApiApp.openEditModal(${p.id})">
@@ -2204,7 +2252,7 @@ const ProgramApiApp = {
                             </button>
                         </div>
                     </div>
-                </div>
+                </article>
             `;
         }).join('');
     },

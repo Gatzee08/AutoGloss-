@@ -7,6 +7,13 @@ Proyek Aplikasi Penjualan Cat Mobil & Body Coating - Mata Kuliah Pemrograman Web
 ## 📂 Struktur & Modul Perkuliahan
 
 1. **`autogloss-laravel/` (Aplikasi Utama Berbasis Laravel Framework)**
+   - **Materi Week 14 — SEO & Frontend Optimization (Pertemuan 14):**
+     - Metadata unik per halaman (`<title>`, `<meta name="description">`, `<link rel="canonical">`, Open Graph, dan JSON-LD) pada [`layouts/app.blade.php`](autogloss-laravel/resources/views/layouts/app.blade.php).
+     - Semantic HTML (`<header>`, `<nav>`, `<main>`, `<section>`, `<article>`, `<footer>`) & hierarki heading terstruktur (`H1 -> H2 -> H3`) pada [`programs/index.blade.php`](autogloss-laravel/resources/views/programs/index.blade.php) & [`programs/show.blade.php`](autogloss-laravel/resources/views/programs/show.blade.php).
+     - URL SEO deskriptif berbasis `slug` pada tabel `programs` (`2026_12_09_130000_add_slug_to_programs_table.php`) + redirect HTTP `301` otomatis dari `/programs/{id}` ke `/programs/{slug}`.
+     - Optimasi gambar (`width`/`height` anti-CLS, `loading="lazy"`, `fetchpriority="high"`, `decoding="async"`, `alt` deskriptif) & non-blocking script `defer`.
+     - Technical SEO: [`SeoController.php`](autogloss-laravel/app/Http/Controllers/SeoController.php) (`/sitemap.xml` dinamis, `/week14` Audit Hub), [`public/robots.txt`](autogloss-laravel/public/robots.txt), serta dukungan HTTPS di [`AppServiceProvider.php`](autogloss-laravel/app/Providers/AppServiceProvider.php).
+
    - **Materi Week 13 — CORS & API Integration (Pertemuan 13):**
      - Konfigurasi CORS di [`config/cors.php`](autogloss-laravel/config/cors.php) untuk mengizinkan origin frontend (`localhost:3000`, `127.0.0.1:5500`, `localhost:5173`, dll.) mengakses API Laravel tanpa error CORS.
      - Halaman Web CORS & API Integration Hub: `http://127.0.0.1:8000/week13` ([`Week13Controller.php`](autogloss-laravel/app/Http/Controllers/Week13Controller.php)).
@@ -58,12 +65,16 @@ Proyek Aplikasi Penjualan Cat Mobil & Body Coating - Mata Kuliah Pemrograman Web
 1. **Jalankan Server Laravel & Frontend Cross-Origin:**
    - Klik ganda **`jalankan-server.bat`** (Laravel API di `http://127.0.0.1:8000`) dan **`jalankan-frontend.bat`** (Frontend SPA di `http://localhost:3000`), lalu buka di browser:
      - Frontend SPA (Cross-Origin): `http://localhost:3000`
+     - Week 14 SEO & Frontend Optimization Audit Hub: `http://127.0.0.1:8000/week14`
+     - Sitemap XML: `http://127.0.0.1:8000/sitemap.xml` | Robots: `http://127.0.0.1:8000/robots.txt`
      - Week 13 CORS & API Integration Hub: `http://127.0.0.1:8000/week13`
      - Dashboard Web: `http://127.0.0.1:8000`
      - Week 12 Program & File Upload: `http://127.0.0.1:8000/programs`
      - Week 10 Flow & REST API: `http://127.0.0.1:8000/week10`
      - Week 11 JWT Authentication: `http://127.0.0.1:8000/jwt-testing`
-2. **Uji Otomatis Week 13 (CORS & API Integration):**
+2. **Uji Otomatis Week 14 (SEO & Frontend Optimization):**
+   - Klik ganda **`test-week14.bat`** untuk mengeksekusi 6 pengujian SEO, slug URL, sitemap, robots, dan optimasi frontend.
+3. **Uji Otomatis Week 13 (CORS & API Integration):**
    - Klik ganda **`test-week13.bat`** untuk mengeksekusi 6 pengujian CORS, JWT, FormData, dan CRUD API via terminal.
 2. **Uji Otomatis Week 12 (File Storage & Upload):**
    - Klik ganda **`test-week12.bat`** untuk mengeksekusi 5 pengujian validasi & upload via terminal.

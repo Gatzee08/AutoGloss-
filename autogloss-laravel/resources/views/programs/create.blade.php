@@ -1,6 +1,8 @@
 @extends('layouts.app')
 
-@section('title', 'Tambah Program & Upload Gambar - Week 12')
+@section('title', 'Tambah Program & Upload Gambar | AutoGloss Paint Hub')
+@section('meta_description', 'Formulir penambahan program AutoGloss beserta slug URL SEO dan upload file gambar ke Laravel public storage.')
+@section('meta_robots', 'noindex, nofollow')
 
 @section('content')
 <div class="max-w-3xl mx-auto space-y-6">
@@ -28,6 +30,20 @@
                 </label>
                 <input type="text" name="name" id="name" value="{{ old('name') }}" required placeholder="Contoh: AutoGloss Nano Ceramic Coating Masterclass" class="w-full px-4 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-emerald-500">
                 @error('name')
+                    <p class="text-xs text-rose-400 mt-1">{{ $message }}</p>
+                @enderror
+            </div>
+
+            <!-- URL Slug SEO (Week 14) -->
+            <div>
+                <label for="slug" class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">
+                    URL Slug SEO <span class="text-slate-400 font-normal normal-case">(opsional — otomatis dibuat dari nama program)</span>
+                </label>
+                <div class="flex items-center bg-slate-900 border border-slate-700 rounded-xl overflow-hidden focus-within:border-emerald-500">
+                    <span class="px-3 py-2.5 text-xs font-mono text-slate-400 bg-slate-950 border-r border-slate-800">/programs/</span>
+                    <input type="text" name="slug" id="slug" value="{{ old('slug') }}" placeholder="otomatis-dari-nama-program" class="w-full px-3 py-2.5 bg-transparent text-sm text-teal-300 font-mono focus:outline-none">
+                </div>
+                @error('slug')
                     <p class="text-xs text-rose-400 mt-1">{{ $message }}</p>
                 @enderror
             </div>
@@ -82,6 +98,30 @@
 
 @section('scripts')
 <script>
+    const nameInput = document.getElementById('name');
+    const slugInput = document.getElementById('slug');
+    let slugManuallyEdited = false;
+
+    function toSeoSlug(value) {
+        return value
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase()
+            .trim()
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-|-$/g, '');
+    }
+
+    slugInput.addEventListener('input', () => {
+        slugManuallyEdited = slugInput.value.trim().length > 0;
+    });
+
+    nameInput.addEventListener('input', () => {
+        if (!slugManuallyEdited) {
+            slugInput.value = toSeoSlug(nameInput.value);
+        }
+    });
+
     document.getElementById('image').addEventListener('change', function (e) {
         const file = e.target.files[0];
         const wrapper = document.getElementById('previewWrapper');

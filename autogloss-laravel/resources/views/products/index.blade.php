@@ -1,6 +1,8 @@
 @extends('layouts.app')
 
-@section('title', 'Katalog Produk Cat & Aksesoris - AutoGloss Paint Hub')
+@section('title', 'Katalog Produk Cat Mobil & Bangunan | AutoGloss Paint Hub')
+@section('meta_description', 'Katalog lengkap cat mobil polyurethane, clear coat wet-look, epoxy anti-karat, cat tembok, cat kayu, cat besi, dan aksesoris spray gun di AutoGloss Paint Hub.')
+@section('canonical', route('products.index'))
 
 @section('content')
 <div class="space-y-6">
@@ -76,12 +78,14 @@
     </div>
 
     <!-- Product Grid Cards -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+    <section aria-labelledby="catalog-grid-heading">
+        <h2 id="catalog-grid-heading" class="sr-only">Daftar Produk Cat dan Aksesoris</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         @forelse($products as $prod)
-            <div class="bg-brand-card rounded-2xl border border-slate-700/60 overflow-hidden flex flex-col hover:border-brand-crimson/50 hover:shadow-xl transition-all group">
+            <article class="bg-brand-card rounded-2xl border border-slate-700/60 overflow-hidden flex flex-col hover:border-brand-crimson/50 hover:shadow-xl transition-all group">
                 <!-- Product Thumbnail with Badge -->
                 <div class="relative h-44 w-full bg-slate-900 overflow-hidden">
-                    <img src="{{ $prod->image_url }}" alt="{{ $prod->name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                    <img src="{{ $prod->image_url }}" alt="{{ $prod->name }} — {{ $prod->category->name ?? 'Cat AutoGloss' }}" width="600" height="400" decoding="async" @if($loop->first) fetchpriority="high" @else loading="lazy" @endif class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
                     <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent"></div>
                     
                     <!-- Top Badges -->
@@ -151,7 +155,7 @@
                         </form>
                     </div>
                 </div>
-            </div>
+            </article>
         @empty
             <div class="col-span-full bg-brand-card p-12 rounded-2xl border border-slate-700/60 text-center">
                 <div class="w-16 h-16 rounded-full bg-slate-800 text-slate-500 flex items-center justify-center mx-auto text-2xl mb-4">
@@ -166,7 +170,8 @@
                 </a>
             </div>
         @endforelse
-    </div>
+        </div>
+    </section>
 
     <!-- Pagination -->
     <div class="mt-6">

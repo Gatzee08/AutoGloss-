@@ -1,6 +1,8 @@
 @extends('layouts.app')
 
-@section('title', 'Dashboard - AutoGloss Paint Hub')
+@section('title', 'Dashboard | AutoGloss Paint Hub')
+@section('meta_description', 'Dashboard ringkasan bisnis AutoGloss Paint Hub: total produk cat mobil, pesanan masuk, omset penjualan, dan peringatan stok kritis.')
+@section('canonical', route('dashboard'))
 
 @section('content')
 <div class="space-y-8">
@@ -21,7 +23,9 @@
     </div>
 
     <!-- Stat Cards (Eloquent ORM Aggregations) -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+    <section aria-labelledby="stats-heading">
+        <h2 id="stats-heading" class="sr-only">Ringkasan Statistik Toko</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         <!-- Card 1: Total Produk -->
         <div class="bg-brand-card p-5 rounded-xl border border-slate-700/60 shadow-lg relative overflow-hidden group hover:border-brand-crimson/50 transition-all">
             <div class="flex items-center justify-between">
@@ -94,6 +98,7 @@
             </div>
         </div>
     </div>
+    </section>
 
     <!-- 2 Column Section: Pesanan Terbaru & Stok Kritis -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -182,7 +187,7 @@
             <div class="space-y-3 flex-grow">
                 @forelse($lowStockProducts as $prod)
                     <div class="p-3 rounded-xl bg-slate-800/60 border border-slate-700/50 flex items-center gap-3">
-                        <img src="{{ $prod->image }}" alt="{{ $prod->name }}" class="w-12 h-12 rounded-lg object-cover bg-slate-700 flex-shrink-0">
+                        <img src="{{ $prod->image }}" alt="{{ $prod->name }}" width="48" height="48" loading="lazy" decoding="async" class="w-12 h-12 rounded-lg object-cover bg-slate-700 flex-shrink-0">
                         <div class="flex-grow min-w-0">
                             <h4 class="text-xs font-bold text-white truncate">{{ $prod->name }}</h4>
                             <p class="text-[11px] text-slate-400">{{ $prod->category->name ?? 'Umum' }}</p>

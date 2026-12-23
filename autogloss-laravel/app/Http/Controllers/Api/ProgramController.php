@@ -16,7 +16,7 @@ class ProgramController extends Controller
      */
     public function index()
     {
-        $programs = Program::select('id', 'name', 'description', 'image')
+        $programs = Program::select('id', 'name', 'slug', 'description', 'image')
             ->orderBy('id', 'asc')
             ->get();
 
@@ -33,11 +33,13 @@ class ProgramController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
+            'slug' => 'nullable|string|max:255|unique:programs,slug',
             'description' => 'nullable|string',
             'image' => 'nullable|image|max:2048',
         ], [
             'name.required' => 'Nama program wajib diisi.',
             'name.max' => 'Nama program maksimal 255 karakter.',
+            'slug.unique' => 'Slug URL program sudah digunakan.',
             'image.image' => 'File harus berupa gambar (JPG, PNG, WEBP, GIF).',
             'image.max' => 'Ukuran file gambar maksimal 2048 KB.',
         ]);
@@ -49,6 +51,7 @@ class ProgramController extends Controller
 
         $program = Program::create([
             'name' => $validated['name'],
+            'slug' => !empty($validated['slug']) ? Str::slug($validated['slug']) : null,
             'description' => $validated['description'] ?? null,
             'image' => $path,
         ]);
@@ -63,11 +66,13 @@ class ProgramController extends Controller
     }
 
     /**
-     * GET /api/programs/{id} - Detail program
+     * GET /api/programs/{id} - Detail program (mendukung ID maupun slug SEO)
      */
     public function show(string $id)
     {
-        $program = Program::find($id);
+        $program = Program::where('slug', $id)
+            ->when(is_numeric($id), fn ($q) => $q->orWhere('id', $id))
+            ->first();
 
         if (!$program) {
             return response()->json([
@@ -86,7 +91,9 @@ class ProgramController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        $program = Program::find($id);
+        $program = Program::where('slug', $id)
+            ->when(is_numeric($id), fn ($q) => $q->orWhere('id', $id))
+            ->first();
 
         if (!$program) {
             return response()->json([
@@ -97,11 +104,13 @@ class ProgramController extends Controller
 
         $validated = $request->validate([
             'name' => 'required|string|max:255',
+            'slug' => 'nullable|string|max:255|unique:programs,slug,' . $program->id,
             'description' => 'nullable|string',
             'image' => 'nullable|image|max:2048',
         ], [
             'name.required' => 'Nama program wajib diisi.',
             'name.max' => 'Nama program maksimal 255 karakter.',
+            'slug.unique' => 'Slug URL program sudah digunakan.',
             'image.image' => 'File harus berupa gambar (JPG, PNG, WEBP, GIF).',
             'image.max' => 'Ukuran file gambar maksimal 2048 KB.',
         ]);
@@ -110,6 +119,9 @@ class ProgramController extends Controller
             'name' => $validated['name'],
             'description' => array_key_exists('description', $validated) ? $validated['description'] : $program->description,
         ];
+        if (!empty($validated['slug'])) {
+            $data['slug'] = Str::slug($validated['slug']);
+        }
 
         if ($request->hasFile('image')) {
             if ($program->image && !Str::startsWith($program->image, ['http://', 'https://'])) {
@@ -132,7 +144,9 @@ class ProgramController extends Controller
      */
     public function destroy(string $id)
     {
-        $program = Program::find($id);
+        $program = Program::where('slug', $id)
+            ->when(is_numeric($id), fn ($q) => $q->orWhere('id', $id))
+            ->first();
 
         if (!$program) {
             return response()->json([
