@@ -1,6 +1,8 @@
 @extends('layouts.app')
 
-@section('title', 'Edit Program ' . $program->name . ' - AutoGloss')
+@section('title', 'Edit Program ' . $program->name . ' | AutoGloss Paint Hub')
+@section('meta_description', 'Perbarui detail, slug URL SEO, dan gambar untuk program ' . $program->name . ' di AutoGloss Paint Hub.')
+@section('meta_robots', 'noindex, nofollow')
 
 @section('content')
 <div class="max-w-3xl mx-auto space-y-6">
@@ -24,6 +26,20 @@
                 </label>
                 <input type="text" name="name" id="name" value="{{ old('name', $program->name) }}" required class="w-full px-4 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-cyan-500">
                 @error('name')
+                    <p class="text-xs text-rose-400 mt-1">{{ $message }}</p>
+                @enderror
+            </div>
+
+            <!-- URL Slug SEO (Week 14) -->
+            <div>
+                <label for="slug" class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">
+                    URL Slug SEO
+                </label>
+                <div class="flex items-center bg-slate-900 border border-slate-700 rounded-xl overflow-hidden focus-within:border-cyan-500">
+                    <span class="px-3 py-2.5 text-xs font-mono text-slate-400 bg-slate-950 border-r border-slate-800">/programs/</span>
+                    <input type="text" name="slug" id="slug" value="{{ old('slug', $program->slug) }}" placeholder="slug-url-program" class="w-full px-3 py-2.5 bg-transparent text-sm text-teal-300 font-mono focus:outline-none">
+                </div>
+                @error('slug')
                     <p class="text-xs text-rose-400 mt-1">{{ $message }}</p>
                 @enderror
             </div>

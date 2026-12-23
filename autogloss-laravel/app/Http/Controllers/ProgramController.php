@@ -21,6 +21,7 @@ class ProgramController extends Controller
             $search = $request->input('search');
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('slug', 'like', "%{$search}%")
                   ->orWhere('description', 'like', "%{$search}%");
             });
         }
@@ -48,11 +49,13 @@ class ProgramController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
+            'slug' => 'nullable|string|max:255|unique:programs,slug',
             'description' => 'nullable|string',
             'image' => 'required|image|max:2048',
         ], [
             'name.required' => 'Nama program wajib diisi.',
             'name.max' => 'Nama program maksimal 255 karakter.',
+            'slug.unique' => 'Slug URL program sudah digunakan, gunakan nama atau slug lain.',
             'image.required' => 'File gambar program wajib dipilih dan diunggah.',
             'image.image' => 'File yang diunggah harus berupa gambar yang valid (JPG, PNG, GIF, WEBP).',
             'image.max' => 'Ukuran gambar maksimal 2048 KB (2 MB).',
@@ -63,6 +66,7 @@ class ProgramController extends Controller
 
         Program::create([
             'name' => $validated['name'],
+            'slug' => !empty($validated['slug']) ? Str::slug($validated['slug']) : null,
             'description' => $validated['description'] ?? null,
             'image' => $path,
         ]);
@@ -73,9 +77,16 @@ class ProgramController extends Controller
 
     /**
      * Menampilkan detail program beserta informasi path storage vs database.
+     * Week 14: Redirect 301 otomatis jika diakses lewat ID numerik ke URL slug kanonikal.
      */
-    public function show(Program $program)
+    public function show(Request $request, Program $program)
     {
+        $segment = $request->route('program');
+        $rawParam = $request->segment(2);
+        if ($program->slug && $rawParam !== $program->slug) {
+            return redirect()->route('programs.show', $program->slug, 301);
+        }
+
         return view('programs.show', compact('program'));
     }
 
@@ -94,11 +105,13 @@ class ProgramController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
+            'slug' => 'nullable|string|max:255|unique:programs,slug,' . $program->id,
             'description' => 'nullable|string',
             'image' => 'nullable|image|max:2048',
         ], [
             'name.required' => 'Nama program wajib diisi.',
             'name.max' => 'Nama program maksimal 255 karakter.',
+            'slug.unique' => 'Slug URL program sudah digunakan, gunakan slug lain.',
             'image.image' => 'File pengganti harus berupa gambar yang valid (JPG, PNG, GIF, WEBP).',
             'image.max' => 'Ukuran gambar maksimal 2048 KB (2 MB).',
         ]);
@@ -107,6 +120,9 @@ class ProgramController extends Controller
             'name' => $validated['name'],
             'description' => $validated['description'] ?? null,
         ];
+        if (!empty($validated['slug'])) {
+            $data['slug'] = Str::slug($validated['slug']);
+        }
 
         if ($request->hasFile('image')) {
             // Hapus file lama dari public disk jika ada

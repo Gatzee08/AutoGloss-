@@ -1,2 +1,11 @@
 User-agent: *
-Disallow:
+Allow: /
+Allow: /programs
+Allow: /products
+Disallow: /api/
+Disallow: /programs/create
+Disallow: /products/create
+Disallow: /orders
+Disallow: /customers
+
+Sitemap: /sitemap.xml

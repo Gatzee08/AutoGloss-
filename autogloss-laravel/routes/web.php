@@ -7,6 +7,7 @@ use App\Http\Controllers\JwtPlaygroundController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProgramController;
+use App\Http\Controllers\SeoController;
 use App\Http\Controllers\Week10Controller;
 use App\Http\Controllers\Week13Controller;
 use Illuminate\Support\Facades\Route;
@@ -44,3 +45,7 @@ Route::resource('programs', ProgramController::class);
 
 // 9. Halaman Interaktif Week 13: CORS & API Integration Hub
 Route::get('/week13', [Week13Controller::class, 'index'])->name('week13.integration');
+
+// 10. Week 14: Technical SEO (Dynamic Sitemap & SEO Optimization Audit Hub)
+Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('seo.sitemap');
+Route::get('/week14', [SeoController::class, 'week14'])->name('week14.seo');

@@ -433,16 +433,19 @@ class DatabaseSeeder extends Seeder
         $programs = [
             [
                 'name' => 'Program A',
+                'slug' => 'program-a',
                 'description' => 'Program Pelatihan AutoGloss Ceramic Coating Specialist',
                 'image' => 'programs/program-a.svg',
             ],
             [
                 'name' => 'Program B',
+                'slug' => 'program-b',
                 'description' => 'Program Sertifikasi Paint Protection Film (PPF) AutoGloss',
                 'image' => 'programs/program-b.svg',
             ],
             [
                 'name' => 'Program C',
+                'slug' => 'program-c',
                 'description' => 'Program Kemitraan Bengkel Body Repair & Oven Painting',
                 'image' => 'programs/program-c.svg',
             ],
